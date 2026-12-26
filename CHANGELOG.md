@@ -1,5 +1,10 @@
 # Leyliner changelog
 
+## Unreleased
+
+- Added a manual release workflow with an offline preview, package checks
+  and owner-controlled GitHub and CurseForge publishing.
+
 ## 1.0.1
 
 - The addon manifest, license and credits now identify the author as flowgon.
