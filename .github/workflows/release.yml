@@ -1,0 +1,76 @@
+name: Leyliner release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version from the build and changelog (N.N.N)
+        required: true
+        type: string
+      mode:
+        description: Preview or publish to GitHub and CurseForge
+        type: choice
+        required: true
+        default: preview
+        options: [preview, publish]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: leyliner-release
+  cancel-in-progress: false
+
+env:
+  VERSION_INPUT: ${{ inputs.version }}
+  PYTHONUTF8: '1'
+
+jobs:
+  verify:
+    if: github.repository == 'flowgon/Leyliner' && github.ref == 'refs/heads/main' && github.actor == 'flowgon'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.preview.outputs.digest }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Run offline suite and verify both packages
+        run: |
+          python -m pip install --only-binary=:all: -r tests/requirements.txt
+          python tests/run.py
+          python scripts/package.py
+          python tests/tooling.py
+          python scripts/package.py --release
+          python tests/tooling.py --release
+          python tests/release_pipeline.py
+      - id: preview
+        run: python scripts/release.py
+
+  publish:
+    needs: verify
+    if: inputs.mode == 'publish' && github.run_attempt == '1' && github.triggering_actor == 'flowgon'
+    environment: release
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Reproduce the verified ZIP on a fresh runner
+        run: python scripts/package.py --release
+      - name: Publish verified bytes and submit for moderation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          EXPECTED_SHA256: ${{ needs.verify.outputs.digest }}
+          MODE: ${{ inputs.mode }}
+        run: python scripts/release.py --publish

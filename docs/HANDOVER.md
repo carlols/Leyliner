@@ -51,3 +51,9 @@ The AddOn List uses StarOrbitMinimap through IconTexture in the TOC.
 Check it at character selection after a fresh start. Review future screenshots
 for private information before publishing. Check the release asset,
 player guide and support links at the destination repository.
+
+Follow the [release checklist](RELEASING.md) for owner-approved publication.
+For each UI or feature change and again before release, record which GitHub
+and CurseForge images to keep, replace, add or retire. Check README and guide
+screenshots, social preview, gallery, featured image, captions and pinned
+description links. Verify the rendered pages after publishing.
