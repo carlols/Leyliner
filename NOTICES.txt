@@ -1,7 +1,7 @@
 Leyliner | License scope and credits
 ===================================
 
-Copyright (c) 2026 carlols
+Copyright (c) 2026 flowgon
 
 The MIT License in LICENSE applies to Leyliner's original code, development
 tools, tests and original documentation. The addon ZIP includes the same
@@ -11,7 +11,7 @@ Artwork and branding
 --------------------
 
 The Leyliner name, logos, visual branding and artwork are outside the MIT
-grant. To the extent carlols holds the rights, you may use, copy and
+grant. To the extent flowgon holds the rights, you may use, copy and
 redistribute the original interface artwork and logos as part of Leyliner,
 including its source tree, modified builds and addon packages. Keep this
 notice with those materials. This permission covers displaying the logos

@@ -5,7 +5,7 @@
 Follow the [build instructions](../README.md#development). The development
 ZIP has one Leyliner root and 20 files. Keep the two package inventories
 in tests/native_travel.py and tests/tooling.py aligned with scripts/build.py.
-Original code, tooling and documentation are MIT-licensed by carlols.
+Original code, tooling and documentation are MIT-licensed by flowgon.
 Preserve [all notices](../NOTICES.txt) and the [component register](SOURCES.md).
 The offline suite simulates two clients and storage recovery. It also
 rehearses a file rename in disposable folders. Never load a save as Lua.

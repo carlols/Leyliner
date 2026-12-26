@@ -16,7 +16,7 @@ several Navigators. Each Navigator links to one Main at a time.
 **Already have Leyliner data?** Go to
 [Returning players](#returning-players) before changing any files.
 
-Download [Leyliner-1.0.0-forever.zip](https://github.com/carlols/Leyliner/releases/download/v1.0.0/Leyliner-1.0.0-forever.zip).
+Download [Leyliner-1.0.0-forever.zip](https://github.com/flowgon/Leyliner/releases/download/v1.0.0/Leyliner-1.0.0-forever.zip).
 GitHub’s source archives contain the files used to build the addon.
 
 1. With both clients closed, extract the release ZIP into the
@@ -183,7 +183,7 @@ why it is paused, leave it paused.
 | Messaging is unavailable | Check that both characters have Leyliner enabled and no conflicting addon is active. If the saves are in order, reload the interface. |
 | A link needs removing | **Manage → Remove registration** removes the link only on the current account. Review the other account separately. |
 
-If you still need help, [open a GitHub issue](https://github.com/carlols/Leyliner/issues). Include the
+If you still need help, [open a GitHub issue](https://github.com/flowgon/Leyliner/issues). Include the
 addon version, what you expected and the steps that led to the problem.
 Remove private details and keep your saved files off GitHub.
 

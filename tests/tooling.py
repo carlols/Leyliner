@@ -55,10 +55,12 @@ with ZipFile(target) as archive:
             LuaRuntime(encoding=None).compile(data)
     license_text = archive.read("Leyliner/LICENSE.txt")
     assert license_text.splitlines() == (root / "LICENSE").read_bytes().splitlines()
-    assert b"Copyright (c) 2026 carlols" in license_text
+    copyright_line = b"Copyright (c) 2026 flowgon"
+    assert copyright_line in license_text.splitlines()
     assert b"Permission is hereby granted" in license_text and b"THE SOFTWARE IS PROVIDED" in license_text
     notices = archive.read("Leyliner/NOTICES.txt")
     assert notices.splitlines() == (root / "NOTICES.txt").read_bytes().splitlines()
+    assert copyright_line in notices.splitlines()
     for credit in (b"StarOrbitEmblem", b"StarOrbitMinimap", b"MapLibraries.txt",
                    b"BarlowSemiCondensed-OFL.txt", b"OpenMap contributors",
                    b"Olympus addon contributors", b"AllTheThings WoW Addon",
