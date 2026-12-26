@@ -1,5 +1,12 @@
 # Leyliner changelog
 
+## 1.0.1
+
+- The addon manifest, license and credits now identify the author as flowgon.
+- The installation guide links to the latest Forever release.
+
+Gameplay and saved data are unchanged. Existing characters stay linked.
+
 ## 1.0.0
 
 First release for the English WoW Forever client.
