@@ -1,6 +1,6 @@
 # Leyliner 1.0 player guide
 
-**WoW Forever · English client · Version 1.0.0**
+**WoW Forever · English client**
 
 [First installation](#first-installation) · [Returning players](#returning-players) ·
 [First trip](#take-your-first-trip) · [Automatic grouping](#automatic-grouping) ·
@@ -16,7 +16,8 @@ several Navigators. Each Navigator links to one Main at a time.
 **Already have Leyliner data?** Go to
 [Returning players](#returning-players) before changing any files.
 
-Download [Leyliner-1.0.0-forever.zip](https://github.com/flowgon/Leyliner/releases/download/v1.0.0/Leyliner-1.0.0-forever.zip).
+Open the [latest release](https://github.com/flowgon/Leyliner/releases/latest).
+Under **Assets**, download the Leyliner file ending in `-forever.zip`.
 GitHub’s source archives contain the files used to build the addon.
 
 1. With both clients closed, extract the release ZIP into the

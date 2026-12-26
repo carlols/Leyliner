@@ -30,7 +30,7 @@ built = bundle()
 assert set(built) == expected
 if release:
     # Derive the expected payload from development independently of release assembly.
-    version = "1.0.0"
+    version = "1.0.1"
     assert VERSION == version + "-dev"
     for name in expected:
         if not name.endswith((".ttf", ".tga")):
@@ -69,6 +69,8 @@ with ZipFile(target) as archive:
     toc = payload["Leyliner.toc"].decode().splitlines()
     assert "## Title: Leyliner" in toc and "## Interface: 16001" in toc
     assert [s for s in toc if s.startswith("## Version:")] == ["## Version: " + version]
+    authors = [line for line in toc if line.lower().startswith("## author:")]
+    assert authors == ["## Author: flowgon"]
     icons = [line for line in toc if line.lower().startswith("## icontexture:")]
     assert icons == [r"## IconTexture: Interface\AddOns\Leyliner\StarOrbitMinimap"]
     assert icons[0].rsplit("\\", 1)[1] + ".tga" in payload

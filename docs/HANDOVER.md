@@ -30,6 +30,11 @@ unexpected missing or blocked data.
 
 ## Release checks
 
+For 1.0.1, the manifest adds the flowgon author field. Compared with 1.0.0,
+only the version stamp should change in the generated Lua. Keep the download
+links pointed at the latest published release so they work before a new tag
+is published. The 1.0.0 screenshots still show the same gameplay.
+
 Build from a clean source tree using the commands in the README.
 Keep the independent expected version in tests/tooling.py aligned with
 the version from scripts/build.py. The release builder stamps the manifest
