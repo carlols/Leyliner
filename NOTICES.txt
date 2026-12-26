@@ -1,0 +1,99 @@
+Leyliner | License scope and credits
+===================================
+
+Copyright (c) 2026 carlols
+
+The MIT License in LICENSE applies to Leyliner's original code, development
+tools, tests and original documentation. The addon ZIP includes the same
+license as LICENSE.txt. The following materials have separate terms.
+
+Artwork and branding
+--------------------
+
+The Leyliner name, logos, visual branding and artwork are outside the MIT
+grant. To the extent carlols holds the rights, you may use, copy and
+redistribute the original interface artwork and logos as part of Leyliner,
+including its source tree, modified builds and addon packages. Keep this
+notice with those materials. This permission covers displaying the logos
+in the addon and identifying Leyliner in its documentation and listings.
+It grants no standalone artwork license or right to use Leyliner's branding
+as the identity of a different project or to imply endorsement.
+
+This applies to StarOrbitEmblem, StarOrbitMinimap, ScenicHeader, OrbitIcons,
+FeedbackIcons and Northstar, including the corresponding visual source
+assets. The same artwork terms cover the two README illustrations in
+docs/illustrations. The original Python generator code is MIT-licensed. Third-party
+rights remain with their respective holders.
+
+Libraries, fonts and data
+-------------------------
+
+* HereBeDragons and HereBeDragons-Pins 2.18 by Hendrik Leppkes
+  (Nevcairiel), BSD 3-Clause. CallbackHandler-1.0 by the Ace3 Development
+  Team has separate terms including a standalone distribution restriction.
+  LibStub carries its authors' public domain dedication. See MapLibraries.txt
+  in the addon or src/Libraries/MapLibraries.txt in the repository.
+* Barlow Semi Condensed Medium, SemiBold and Bold, copyright 2017
+  The Barlow Project Authors. See BarlowSemiCondensed-OFL.txt in the addon
+  or src/Media/BarlowSemiCondensed-OFL.txt for the SIL Open Font License 1.1.
+* The approximate instance approaches use OpenMap data, copyright (c) 2026
+  OpenMap contributors, under the MIT License. The upstream notice and
+  source revision appear in Leyliner.lua and src/Data/Approaches.lua.
+* Resting locations use selected, rounded positions from Olympus and
+  All The Things (MIT notices below) and EG Link output for WoW Forever.
+  Data from Efficient Games (https://efficient.games), licensed under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Source https://github.com/JIVESCORP/eg-link-output-wowf/tree/d342e7acbd9e20495b244eaaf2feb331f4a72f53
+  Leyliner selected six inn services, combined observations by coordinate
+  median, rounded percentages and assigned display names and access rules.
+  This data retains CC BY 4.0 independently of the artwork terms. No rights
+  to Blizzard game content are granted. See docs/NETWORK.md for details.
+
+World of Warcraft belongs to Blizzard Entertainment. Leyliner is an
+independent community addon.
+
+https://github.com/dnl-gentile/olympus-addon/tree/45fd172dafa06a2b5f07c72583c6a1f32dfc68ba
+MIT License
+
+Copyright (c) 2026 Olympus addon contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+https://github.com/ATTWoWAddon/AllTheThings/tree/4edd3e9aa79f610679efd709eb20e792df1f7fa1
+MIT License
+
+Copyright (c) 2026 AllTheThings WoW Addon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

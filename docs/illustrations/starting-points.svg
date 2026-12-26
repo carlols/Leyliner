@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="310" viewBox="0 0 900 310" role="img">
+  <title>Starting points for Stratholme</title>
+  <desc>A schematic map highlights Light’s Hope Chapel. The list compares three resting locations by straight-line distance to Stratholme.</desc>
+  <defs>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M0 42V0H42" fill="none" stroke="#90b6c7" opacity=".14"/>
+    </pattern>
+    <path id="pin" d="M0 10Q-8 1-8-3a8 8 0 1 1 16 0Q8 1 0 10ZM-3-3a3 3 0 1 0 6 0 3 3 0 1 0-6 0" fill="none" stroke="currentColor" stroke-width="2"/>
+  </defs>
+  <rect width="900" height="310" fill="#0c141e"/>
+  <rect width="384" height="310" fill="#132c37"/>
+  <rect width="384" height="310" fill="url(#grid)"/>
+  <g stroke="#385361" fill="none">
+    <path d="M0 123Q67 130 74 189T231 298L248 310M0 138Q44 142 60 193T188 310M0 159Q38 166 48 216T151 310M0 186Q19 178 31 228T120 310"/>
+    <path d="M163 0Q168 106 262 111T384 204M188 0Q191 91 267 95T384 170M215 0Q202 70 282 81T384 137M233 0Q241 59 288 65T384 110M252 0Q257 44 311 54T384 87"/>
+  </g>
+  <g font-family="Segoe UI, sans-serif" fill="#f3f7fa">
+    <text x="32" y="52" font-weight="600" font-size="23">Stratholme</text>
+    <path fill="#ffc874" d="M78 69h28v18H96v-7a4 4 0 0 0-8 0v7H78ZM78 67v-5h6v5h5v-5h6v5h5v-5h6v5Z"/>
+    <circle cx="266" cy="197" r="32" fill="#d2a9fa" opacity=".13"/>
+    <path d="M266 178l19 19-19 19-19-19Z" stroke="#ddbaff" stroke-width="3" fill="#101620"/>
+    <path fill="#dcb5fa" d="M266 185l12 12-12 12-12-12Z"/>
+    <text x="130" y="251" font-weight="600" font-size="22">Light’s Hope Chapel</text>
+    <text x="32" y="288" font-size="16" fill="#aac1cc" letter-spacing="2">EASTERN PLAGUELANDS</text>
+    <text x="412" y="50" font-size="27" font-weight="600">Stratholme</text>
+    <text x="412" y="86" fill="#59e9d1" font-size="21">Starting points</text>
+    <text x="872" y="86" fill="#b5c8d3" text-anchor="end" font-size="18">Straight-line distance</text>
+    <path d="M412 102H872M412 165H872M412 228H872" stroke="#2c404e"/>
+    <rect x="412" y="105" width="460" height="58" fill="#142e38"/>
+    <g color="#ffc874">
+      <use href="#pin" x="434" y="135"/><use href="#pin" x="434" y="198"/><use href="#pin" x="434" y="261"/>
+    </g>
+    <g font-size="21" font-weight="600">
+      <text x="460" y="141">Light’s Hope Chapel</text>
+      <text x="460" y="204">Aerie Peak</text>
+      <text x="460" y="267">Southshore</text>
+    </g>
+    <g text-anchor="end" font-size="21" fill="#b5c8d3">
+      <text x="858" y="141">~2,249 yd</text>
+      <text x="858" y="204">~3,247 yd</text>
+      <text x="858" y="267">~5,092 yd</text>
+    </g>
+  </g>
+</svg>

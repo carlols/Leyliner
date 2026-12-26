@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Leyliner
+## IconTexture: Interface\AddOns\Leyliner\StarOrbitMinimap
+## Notes: Link characters and manage Liminal Passage travel. Use /ley.
+## Version: 1.0.0-dev
+## SavedVariablesPerCharacter: FlowNavTravelLauncher, FlowNavTravelFlights, FlowNavTravelLearning
+## SavedVariables: FlowNavTravelDB, FlowNavTravelSessionDB, FlowNavTravelState, FlowNavTravelPreferences, FlowNavTravelDirectory, FlowNavTravelHistory, FlowNavTravelPlaces
+LibStub.lua
+CallbackHandler-1.0.lua
+HereBeDragons-2.0.lua
+HereBeDragons-Pins-2.0.lua
+Leyliner.lua

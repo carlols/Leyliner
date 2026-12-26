@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="242" viewBox="0 0 900 242" role="img">
+  <title>Illustrated Main travel panel for a trip to Aerie Peak</title>
+  <desc>The upper row shows Aerie Peak, Liminal Passage and three scrolls. The lower row selects One-shot.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#081424"/><stop offset=".54" stop-color="#2a4168"/><stop offset="1" stop-color="#e9947e"/>
+    </linearGradient>
+    <linearGradient id="shadow">
+      <stop stop-color="#07111d"/><stop offset="1" stop-color="#07111d" stop-opacity="0"/>
+    </linearGradient>
+    <path id="star" d="M0-10 2-2 9 0 2 2 0 10-2 2-9 0-2-2Z"/>
+    <path id="fir" d="M0 0-18 0-9-17-14-17-6-33-10-33 0-56 10-33 6-33 14-17 9-17 18 0Z"/>
+  </defs>
+  <rect width="900" height="242" fill="url(#sky)"/>
+  <g fill="#ffe2a0">
+    <path d="M705 24a34 34 0 1 0 36 49 38 38 0 0 1-36-49"/>
+    <use href="#star" x="540" y="77"/><use href="#star" x="787" y="40"/>
+    <path d="M459 49h3v3h-3zM492 94h2v2h-2zM579 28h3v3h-3zM632 56h2v2h-2zM761 89h2v2h-2zM846 66h3v3h-3zM505 20h2v2h-2z"/>
+  </g>
+  <path fill="#58678a" d="M320 190 474 117 527 136 617 82 708 145 802 99 900 145V242H320Z"/>
+  <path fill="#efbfad" d="M576 107 617 82 664 115 620 96 608 102 610 95Z"/>
+  <path fill="#253b59" d="M335 132 486 160 575 127 722 179 900 86V242H335Z"/>
+  <path fill="#10223a" d="M0 145Q191 103 396 170T703 163L900 113V242H0Z"/>
+  <rect width="550" height="242" fill="url(#shadow)"/>
+  <g fill="#081727">
+    <path d="M0 195Q335 152 553 213T900 151V242H0Z"/>
+    <use href="#fir" transform="translate(460 202) scale(1.6)"/><use href="#fir" x="498" y="212"/>
+    <use href="#fir" transform="translate(867 191) scale(1.8)"/><use href="#fir" x="817" y="193"/>
+    <path d="M733 162v-34l15-17 15 17v34h-6v-47l13-27 13 27v44h-50Z"/>
+  </g>
+  <path stroke="#ffda86" stroke-width="4" d="M746 135v8m23-26v9m0 9v8"/>
+  <path d="M412 162C522 102 582 228 695 153L746 139" fill="none" stroke="#ffd28a" stroke-dasharray="5 7"/>
+  <circle cx="746" cy="139" r="13" stroke="#ffd28a" fill="none"/>
+  <g transform="translate(42 46)" font-family="Segoe UI, sans-serif" fill="#50edc9">
+    <path fill="#0b1826" stroke="#476478" d="M0 0h386v89H0zM0 95h386v54H0z"/>
+    <path stroke="#50edc9" stroke-width="5" d="M2 0v89"/>
+    <circle cx="45" cy="44" r="25" fill="#133647" stroke="#58b6b7"/>
+    <use href="#star" transform="translate(45 44) rotate(25) scale(1.9)"/>
+    <text x="84" y="37" font-size="25" font-weight="600" fill="white">Aerie Peak</text>
+    <text x="84" y="68" font-size="22">Liminal Passage</text>
+    <path stroke="#476478" d="M315 13v63"/>
+    <path d="M340 19h24l-4 23h-24z" fill="#edc380"/>
+    <path stroke="#83573a" stroke-width="2" d="M344 26h15m-16 5h12m-13 5h15"/>
+    <text x="351" y="71" text-anchor="middle" font-size="23" fill="white">3</text>
+    <use href="#star" x="32" y="122"/>
+    <text x="60" y="130" font-weight="600" font-size="23">One-shot</text>
+    <path stroke="#50edc9" stroke-width="6" d="M317 122h21"/><path stroke="#567384" stroke-width="6" d="M345 122h21"/>
+  </g>
+</svg>
