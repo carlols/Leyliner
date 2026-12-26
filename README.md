@@ -12,7 +12,7 @@ after you arrive.
 
 **WoW Forever · English client · Version 1.0.0**
 
-[Download Leyliner 1.0.0](https://github.com/carlols/Leyliner/releases/download/v1.0.0/Leyliner-1.0.0-forever.zip) · [Release notes](CHANGELOG.md)
+[Download Leyliner 1.0.0](https://github.com/flowgon/Leyliner/releases/download/v1.0.0/Leyliner-1.0.0-forever.zip) · [Release notes](CHANGELOG.md)
 
 You’ll need two accounts online together and a **Scroll of Liminal Passage**.
 With both clients closed, extract the ZIP into the Forever installation’s
@@ -84,14 +84,14 @@ Start with [troubleshooting](docs/PLAYER_GUIDE.md#troubleshooting). If you
 expected existing links and see a setup prompt, stop before initializing
 and check [missing or blocked saves](docs/PLAYER_GUIDE.md#missing-or-blocked-saves).
 
-[Report a problem on GitHub](https://github.com/carlols/Leyliner/issues) with your Leyliner version,
+[Report a problem on GitHub](https://github.com/flowgon/Leyliner/issues) with your Leyliner version,
 what you tried and what happened. Remove names and account details from
 error messages. Keep your saved files private.
 
 ## License and credits
 
 Leyliner’s original code, tools and documentation are available under the
-[MIT License](LICENSE) © 2026 carlols. You can redistribute the original
+[MIT License](LICENSE) © 2026 flowgon. You can redistribute the original
 artwork with Leyliner. The logos, branding and third-party materials have
 [separate terms](NOTICES.txt). See the [credits](docs/SOURCES.md) for
 library, font and data sources.
