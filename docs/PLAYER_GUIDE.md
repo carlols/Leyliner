@@ -86,19 +86,61 @@ Default travel mode** sets the starting mode for the next login or reload.
 
 ## Automatic grouping
 
-This account setting starts **off**. You can always group manually.
+This account setting starts **off**. For a direct invitation, click
+**Invite Main** on the solo Navigator's panel and accept on the Main.
+You can do this outside a resting area.
 
 1. After registration, enable **Settings → Automatic grouping** on both
    accounts. Leave the party when you are ready to try it on a later login.
 2. Log in the Main first. Keep both characters solo, alive and out of combat.
+   By default, both must also be resting.
 3. Log in the registered Navigator. Leyliner uses Battle.net to identify
    the online pair. The Navigator requests an invitation, the Main sends it
    and the Navigator accepts the matching invitation.
 
-A reload does not start this exchange. If it times out or Battle.net cannot
-identify the pair, invite manually. Turn the setting off on both accounts
-to return to manual invitations. Grouping never casts the scroll, accepts
-the summon or logs a character out.
+With **Automatic grouping** on, choose **Grouping requirements** just
+below it in Settings. Set it on each account before the Navigator logs in.
+The stricter choice applies.
+
+| Requirement | Who must be resting to group automatically? |
+| --- | --- |
+| Both resting (default) | Main and Navigator |
+| Navigator resting | Navigator only |
+| Anywhere | Neither character |
+
+For example, choose **Navigator resting** on both accounts to form the
+party while your Main is out adventuring and your Navigator is at an inn.
+Once your Main reaches a rest area, use the scroll as usual. If either
+account runs 1.0.1, plan on both characters resting for automatic grouping.
+
+### Already online?
+
+Changing the rule or reloading does not start another attempt. When your
+solo Navigator's settings and location allow automatic grouping, click
+**Request invite** to ask the Main to lead. Enable **Automatic grouping**
+on both accounts. The stricter rest rule applies. The Navigator accepts
+the matching invitation automatically.
+
+To lead with the Navigator instead, **Shift-click Request invite** or
+click **Invite Main** when that label is shown. Accept on the Main.
+
+| Navigator panel | What’s happening |
+| --- | --- |
+| **Auto-grouping...** | The Navigator is trying to group on login. |
+| **Requesting...** | The Navigator has asked the Main for an invite. |
+| **Invite requested** | Leyliner asked the game to send a direct invite. |
+| **Invite pending** | An invitation or reply may still be in progress. |
+
+If a request times out, check that your Main is online and review
+**Grouping requirements** on both accounts. Leyliner never sends a
+direct invitation automatically after a timeout. Wait for the button
+to become available before retrying. The 15-second retry delay can
+end before the temporary party clears. If you interrupt automatic grouping,
+accept any late invitation manually. If Battle.net cannot identify the
+pair, use the game's party controls.
+
+Both characters must still rest to travel. Grouping never casts the
+scroll, accepts the summon or logs a character out.
 
 ## Find a destination
 

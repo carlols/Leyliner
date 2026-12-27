@@ -60,9 +60,12 @@ C_Item={
     end,
 }
 EventRegistry={RegisterCallback=function(_,key,fn) EventRegistry[key]=fn end}
-GameTooltip={SetOwner=function(self,b,anchor) self.owner,self.anchor=b,anchor end,SetText=function(_,text) tooltip=text end,
+GameTooltip={SetOwner=function(self,b,anchor) self.owner,self.anchor=b,anchor end,SetText=function(self,text) tooltip=text self.lines={text} end,
     IsOwned=function(self,b) return self.owner==b end,Hide=function(self) self.owner=nil end,
-    AddLine=function(_,line) tooltip=line end,Show=function() end}
+    ClearAllPoints=function(self) self.point=nil end,
+    SetPoint=function(self,...) self.point={...} end,
+    AddLine=function(self,line) tooltip=line table.insert(self.lines,line) end,Show=function() end}
+function IsShiftKeyDown() return shiftHeld == true end
 C_PartyInfo={LeaveParty=function() leaves=leaves+1 end}
 function C_ChatInfo.RegisterAddonMessagePrefix(p)
     if p=="FlowNavT1" then prefixes[p]=true return 0 end
@@ -116,7 +119,9 @@ function CreateFrame(kind,name,parent,template)
     if template then
         if name then secure=f else logoutButton=f end
     elseif kind=="Button" and secure and parent==secure.parent then
-        if not modeButton then modeButton=f else navButton=f end
+        if not modeButton then modeButton=f
+        elseif not navButton then navButton=f
+        else inviteButton=f end
     end
     f.IsVisible=f.visible
     if not noMasks then

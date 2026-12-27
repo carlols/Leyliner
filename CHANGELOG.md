@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Choose when linked characters can group automatically. Both resting
+  remains the default. Navigator resting lets the Main keep adventuring,
+  and Anywhere allows either character to be outside a rest area.
+  The stricter account setting applies. Travel requirements are unchanged.
+- Solo Navigators can click **Request invite** to ask the Main to lead
+  without logging out. To lead as the Navigator, Shift-click that button
+  or click **Invite Main** when shown, then accept on the Main.
+- Kept **Invite pending** visible during temporary one-member parties
+  and blocked overlapping invites after interrupted automatic grouping.
+  Tooltips now sit above both rows. Failed invites and timed-out requests
+  include guidance on how to retry.
+- Fixed an interrupted travel click that could cause a later trip to go
+  unrecorded and leave a One-shot party grouped. A fresh click after 12
+  seconds without another eligible click now uses the current travel mode
+  and linked character.
+- Added offline performance baselines and eight trip scenarios covering
+  early grouping and manual fallback in One-shot and Stay grouped modes.
 - Added a manual release workflow with an offline preview, package checks
   and owner-controlled GitHub and CurseForge publishing.
 

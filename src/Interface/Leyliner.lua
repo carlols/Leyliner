@@ -1,5 +1,5 @@
 -- Presentation for the assembled Travel trial. No registration or travel decisions.
-local openSettings, canEdit, soundEnabled, toggleSound, commandName, grouping, setGrouping, panelLayout, previewChime = ...
+local openSettings, canEdit, soundEnabled, toggleSound, commandName, grouping, setGrouping, panelLayout, previewChime, cancelGrouping = ...
 -- Dialogs and travel panels keep their own metrics.
 local layout = {width=Preferences.widths.wide, height=Preferences.windowBounds.minHeight, header=108, sidebar=170, padding=22, footer=35}
 layout.contentX = layout.sidebar+layout.padding
@@ -964,9 +964,13 @@ local function disclosure(w,key,control,cell,y,open)
 end
 
 local groupingHelp = {
-    Main="Invite linked Navigators when they log in. Enable on both accounts.",
-    Navigator="Request and accept your Main's invite when you log in. Enable on both accounts.",
+    Main="Invite linked Navigators on login or request. Enable on both accounts.",
+    Navigator="Request and accept invites on login or on demand. Enable on both accounts.",
 }
+
+function skin.groupRest()
+    return account and Preferences.groupRest[account.groupRest] and account.groupRest or "both"
+end
 
 function skin.readyPreferences()
     return account.chime,account.readinessChat
@@ -1050,6 +1054,8 @@ local function picker(w,key,title,y,bottom,history)
     local values,value,names
     if key=="historyLimit" then
         values,value=History.limits,history.limit
+    elseif key=="groupRest" then
+        values,value,names = {"both","navigator","anywhere"},skin.groupRest(),Preferences.groupRest
     elseif key=="markers" or key=="placeMarkers" then
         values,value,names={"all","favourites","off"},account[key],Preferences[key]
     elseif key=="markerSize" then
@@ -1084,7 +1090,8 @@ local function picker(w,key,title,y,bottom,history)
             w.picker,w.revealPicker = key,key
         end
     end)
-    local b = button(w,key,control,span-164,(y+bottom-32)/2,150,32,white,nil,nil,normal)
+    local controlWidth = key=="groupRest" and 180 or 150
+    local b = button(w,key,control,span-controlWidth-14,(y+bottom-32)/2,controlWidth,32,white,nil,nil,normal)
     chevron(b,open)
     b.setting = title
     if not open then return bottom end
@@ -1102,6 +1109,11 @@ local function picker(w,key,title,y,bottom,history)
             w.picker = nil
             if key=="historyLimit" then
                 changeHistory(w,v)
+            elseif key=="groupRest" then
+                if account.groupRest~=v then
+                    cancelGrouping()
+                    account.groupRest=v
+                end
             elseif key=="chime" then
                 account.chime = v
             elseif key=="windowScale" then
@@ -1151,6 +1163,10 @@ local function preferences(w,query,role,history)
                 "Learn one resting spot per Navigator while saving coordinates. Off pauses learning. Forget location also clears the learned spot."}
         end
     end
+    if enabled then
+        table.insert(essentials,2,{"groupRest",0,"Account","Grouping requirements",
+            "The stricter rest rule applies. Both characters still need to rest to travel."})
+    end
     local minimap = skin.pendingVisibility and "Change pending" or
         not launcher and "Minimap unavailable" or account.hidden and "Minimap off" or "Minimap on"
     local categories = {
@@ -1197,10 +1213,10 @@ local function preferences(w,query,role,history)
         local pending = key=="launcher" and skin.pendingVisibility
         local padding=history and (key=="grouping" or key=="sound" or key=="panelLock") and 6 or history and 9 or 12
         local x,top = 46,y+padding
-        local choice = key=="panelSize" or key=="defaultMode" or key=="chime" or key=="historyLimit" or key=="historyReset"
+        local choice = key=="groupRest" or key=="panelSize" or key=="defaultMode" or key=="chime" or key=="historyLimit" or key=="historyReset"
             or key=="markers" or key=="placeMarkers" or key=="markerSize"
             or key=="windowScale" or key=="windowWidth" or key=="windowPosition"
-        local width = span-x-(key=="chime" and 278 or choice and 178 or pending and 158 or 108)
+        local width = span-x-(key=="chime" and 278 or key=="groupRest" and 208 or choice and 178 or pending and 158 or 108)
         icon(w,key.."Icon",cell,13,top,21,teal)
         local titleH = ui.label(w,key,title,x,top,width,white,"name")
         local label = w.labels[key]
@@ -1220,7 +1236,10 @@ local function preferences(w,query,role,history)
         highlight(w,key.."Text",text,query)
         if key=="grouping" then
             if ready or enabled then
-                switch(w,"toggleGrouping",title,y,bottom-y,enabled,function() setGrouping(not enabled) end)
+                switch(w,"toggleGrouping",title,y,bottom-y,enabled,function()
+                    w.picker = nil
+                    setGrouping(not enabled)
+                end)
             else
                 ui.label(w,"blockedGrouping","Off",span-48,y+(bottom-y)/2-8,42,muted)
             end
@@ -1353,13 +1372,13 @@ local linkSteps = {
     {"Accept on your Navigator", "Check the Main's name and choose Accept before the timer runs out."},
 }
 local travelSteps = {
-    {"Meet in a party", "Group with your linked Navigator. Both characters should be resting and out of combat."},
+    {"Meet in a party", "To group early, set Grouping requirements on both accounts. Both characters must be resting and out of combat to travel."},
     {"Check the travel panel", "Confirm the destination, scroll count and mode. Each Navigator can set a starting mode."},
     {"Start the trip", "Activate Liminal Passage on your Main when ready. Accept the game's summon to travel."},
 }
 local hostSteps = {
     {"Choose the destination", "Leave your Navigator in a resting area where you want the Main to arrive."},
-    {"Group with your Main", "Join a two-person party and stay online. Your Main activates Liminal Passage."},
+    {"Group with your Main", "Click Request invite to have your Main lead. For a direct invite, Shift-click or use Invite Main, then accept on your Main."},
     {"Wait for arrival", "In One-shot, stay put while Leyliner checks for your Main. After leaving the party, you can choose to log out."},
 }
 local modes = {

@@ -1,6 +1,6 @@
 -- One volatile route per registered duo. The sender, direction and local
 -- registration are rechecked by Identity before every operation.
-local Identity,api,current,report,flag,newPanel,Database,font,feedback,readyPreferences = ...
+local Identity,api,current,report,flag,newPanel,Database,font,feedback,readyPreferences,auto = ...
 local router = Identity.new(api,current)
 local prefix = "FlowNavT1"
 local travel, route, departure, panel = {}
@@ -9,6 +9,7 @@ local generation, elapsed, once = 0, 0, true
 -- The native summon prompt allows two minutes. Reserve 30s for loading
 -- and proximity checks, measured from the cast, never from a retry.
 local modeWindow, arrivalWindow = 4, 120 + 30
+local activationWindow = 12
 local probe = newJourneyProbe(report,arrivalWindow)
 local earlySummonWindow = 5
 local scroll = 213548
@@ -179,15 +180,18 @@ local function allowed(kind)
     local r = route
     if kind == "travel" and r and not r.awaiting and not reason(r)
         and not inventory() and valid(r,"travel") then
-        -- Down/up and repeated clicks can precede one success. Keep the
-        -- first snapshot across route resets, without retaining a live
-        -- handle or saved data. Only the original route fields affect departure.
-        if not activation then
+        -- Keep the first route across down/up, combat and rapid retries.
+        -- Only a new eligible click after a quiet interval can replace it.
+        -- Clearing it on a timer would let a late success look like a
+        -- standalone cast on a different route.
+        local now = GetTime()
+        if not activation or now >= activation.retryAt then
             activation = {main=r.token,nav=r.nav,revision=r.modeRevision}
         elseif activation.main ~= r.token or activation.nav ~= r.nav
             or activation.revision ~= r.modeRevision then
             activation.ambiguous = true
         end
+        activation.retryAt = now + activationWindow
         pcall(History.capture,activation,r)
         pcall(probe.capture,activation,r)
         return true
@@ -298,7 +302,7 @@ local function guarded(fn,...)
     return result
 end
 panel = newPanel(enabled,function(kind) return guarded(allowed,kind) end,
-    function() guarded(mode) end,report,scroll,font)
+    function() guarded(mode) end,report,scroll,font,auto)
 
 -- The initial mode is seeded once before world entry. Layout updates never
 -- negotiate a mode change or invalidate an active trip.

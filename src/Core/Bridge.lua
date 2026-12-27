@@ -236,7 +236,8 @@ if newAutomation then
         end
     end
     local identity = newIdentity(Database,Adapter)
-    auto = newAutomation(Database,identity,api,current,report,flag,slash)
+    auto = newAutomation(Database,identity,api,current,report,flag,slash,
+        function() return skin.groupRest() end)
     if newTravel then
         -- The skin is attached below, before any travel frames are created.
         local function travelFont(text,style) skin.font(text,style) end
@@ -244,7 +245,7 @@ if newAutomation then
             if skin then skin.travelFeedback(...) end
         end
         travel = newTravel(identity,api,current,report,flag,newPanel,Database,travelFont,travelFeedback,
-            function() return skin.readyPreferences() end)
+            function() return skin.readyPreferences() end,auto)
         markers = newNorthstar(current, function() return skin end)
         picker = newMapPicker(current, function() return skin end)
     end
@@ -306,7 +307,8 @@ if newLeyliner then
     function(enabled)
         if binding then auto:command(enabled and "auto on" or "auto off",binding.db) end
     end, function(...) travel:layout(...) end,
-    function(chime) travel:command("preview "..chime) end)
+    function(chime) travel:command("preview "..chime) end,
+    function() auto:cancel() end)
     skin.picker=picker
 end
 

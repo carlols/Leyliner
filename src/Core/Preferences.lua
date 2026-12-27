@@ -1,8 +1,9 @@
--- Travel-only presentation settings. Registration, automation consent,
+-- Travel preferences. Registration, automation consent,
 -- chime enablement and the panel anchor stay in the existing database.
 -- Keep picker order, persisted keys and the playback allowlist together.
 -- A sound listed in SoundKitConstants may still fail on a particular client.
 local Preferences = {sounds={},soundNames={},soundKits={}}
+Preferences.groupRest = {both="Both resting", navigator="Navigator resting", anywhere="Anywhere"}
 Preferences.widths = {narrow=760,standard=840,wide=900}
 Preferences.windowBounds={minWidth=Preferences.widths.narrow,minHeight=624,maxWidth=1440,maxHeight=1100}
 local function customSize(size)
@@ -64,6 +65,7 @@ function Preferences.open(shared,personal)
     shared,personal = shared or {},personal or {}
     local account = {
         version=1,
+        groupRest=Preferences.groupRest[shared.groupRest] and shared.groupRest or "both",
         windowSize=customSize(shared.windowSize),
         windowWidth=Preferences.widths[shared.windowWidth] and shared.windowWidth or "wide",
         detailed=shared.detailed==true,
