@@ -1,10 +1,13 @@
--- One local login offer or one inbound challenge at a time. Tokens correlate
+-- One local offer or one inbound challenge at a time. Tokens correlate
 -- packets only. Identity comes from the game and the current registration.
-local Database, Identity, api, current, report, flag, slash = ...
+local Database, Identity, api, current, report, flag, slash, groupRest = ...
 local router = Identity.new(api,current)
 local prefix = "FlowNavTI2"
 local auto, active, entered, serial, cooldown = {}, nil, false, 0, 0
-local accepted
+local accepted, preview, requestedUntil, singleMember, lastExpiry
+-- Cancelling consent cannot retract an F reply already in transit.
+-- Retain only the original deadline and peer, never an acceptance handle.
+local pendingUntil, pendingPeer
 local retries = {.5,2,5,9}
 local lifetime, deliveryMargin = 15, 2
 
@@ -23,20 +26,27 @@ function auto:standalone()
     return ok and clear
 end
 
-local function available()
+local function canInvite()
     return absent("FlowNavigator") and absent("FlowNavBridge")
         and absent("FlowNavInvite") and absent("FlowNavTravel")
-        and read(C_ChatInfo.IsAddonMessagePrefixRegistered(prefix)) == true
         and read(C_ChatInfo.IsAddonMessagePrefixRegistered("FlowNav2")) == true
-        and type(C_BattleNet.SendGameData) == "function"
         and type(C_BattleNet.InviteFriend) == "function"
         and type(C_BattleNet.GetGameAccountInfoByGUID) == "function"
         and type(C_BattleNet.GetGameAccountInfoByID) == "function"
+end
+
+local function exchangeAvailable()
+    return read(C_ChatInfo.IsAddonMessagePrefixRegistered(prefix)) == true
+        and type(C_BattleNet.SendGameData) == "function"
         and type(AcceptGroup or (C_PartyInfo and C_PartyInfo.AcceptGroup)) == "function"
 end
 
+local function available()
+    return canInvite() and exchangeAvailable()
+end
+
 function auto:cancel()
-    active, accepted = nil, nil
+    active, accepted, preview = nil, nil, nil
 end
 
 function auto:available()
@@ -58,11 +68,14 @@ function auto:command(cmd,db)
         or "Automatic invitations and acceptance off. Use "..slash.." auto on.")
 end
 
-local function eligible(db,id,session)
-    return db and db.settings.auto == true and session and available()
-        and read(UnitGUID("player")) == id and api.UnitIsConnected("player")
+local function solo(id)
+    return read(UnitGUID("player")) == id and api.UnitIsConnected("player")
         and read(GetNumGroupMembers()) == 0 and not api.IsInRaid()
         and not api.InCombatLockdown() and not flag(UnitIsDeadOrGhost,"player")
+end
+
+local function eligible(db,id,session)
+    return db and db.settings.auto == true and session and available() and solo(id)
 end
 
 local function accountID(id)
@@ -117,8 +130,109 @@ local function candidate(role,sender,now)
     if type(peer) ~= "string" then return end
     local row = link(db,id,peer)
     if not row then return end
-    return {db=db,id=id,session=session,row=row,role=role,start=now,
+    return {db=db,id=id,session=session,row=row,role=role,start=now,policy=groupRest(),
         deadline=now+lifetime,attempt=1,offers=0,replies=0}
+end
+
+local function beginOffer(account)
+    local t = candidate("navigator",nil,GetTime())
+    if not t then return end
+    local expires = serverTime()+lifetime
+    -- A quick disband and click can share a server second with the last
+    -- offer. Never reuse its token or extend the protocol deadline.
+    if lastExpiry and expires <= lastExpiry then
+        report("Please wait a moment before requesting another invite.")
+        return
+    end
+    lastExpiry = expires
+    t.expires,t.token = expires,t.session.."-"..expires
+    t.requestAccount = account
+    active = t
+end
+
+-- The displayed account is a hint only. Re-resolve both directions on
+-- release and reject any change since mouse-down, even a recreated link.
+local function manualStatus(fresh)
+    local db,id,session = current()
+    if not db or not session or api.IsInRaid() then return end
+    local role,peer = Database.identity(db,id)
+    if role ~= "navigator" then return end
+    local count = read(GetNumGroupMembers())
+    if count == 1 and (singleMember or (requestedUntil and read(GetTime()) < requestedUntil)) then
+        return "Invite pending"
+    end
+    if count ~= 0 then return end
+    if active then
+        if active.confirmed then return "Invite pending" end
+        return active.requestAccount and "Requesting..." or "Auto-grouping..."
+    end
+    if accepted then return "Invite pending" end
+    local now = read(GetTime())
+    if pendingUntil then
+        if now < pendingUntil then return "Invite pending" end
+        pendingUntil,pendingPeer = nil,nil
+    end
+    if requestedUntil and now < requestedUntil then return "Invite requested" end
+    if not solo(id) or not canInvite() then return "Invite unavailable" end
+    local row = link(db,id,peer)
+    if not row then return end
+    local p = preview
+    if not p or p.db ~= db or p.id ~= id or p.session ~= session
+        or p.row.peer ~= peer or p.row.name ~= row.name
+        or p.row.revision ~= row.revision or p.row.shared ~= row.shared then
+        p = {db=db,id=id,session=session,row=row}
+        preview = p
+    end
+    local policy = groupRest()
+    local request = db.settings.auto == true and (policy == "anywhere" or flag(IsResting))
+        and exchangeAvailable()
+    if fresh or not p.refresh or now >= p.refresh then
+        p.account = resolve(peer)
+        p.refresh = now+2
+    end
+    if not p.account then p.ticket = nil return "Main unavailable" end
+    if not p.ticket or p.ticket.account ~= p.account or p.ticket.request ~= request
+        or p.ticket.policy ~= policy then
+        p.ticket = {name=row.name,account=p.account,request=request,policy=policy}
+    end
+    return request and "Request invite" or "Invite Main",p.ticket
+end
+
+function auto:manualStatus(fresh)
+    local ok,text,ticket = pcall(manualStatus,fresh)
+    if not ok then
+        preview = nil
+        return "Invite unavailable"
+    end
+    if not ticket and text ~= "Main unavailable" then preview = nil end
+    return text,ticket
+end
+
+-- Some clients return no value on success. An explicit false is a failure
+-- even when the API call itself did not throw.
+local function requestInvite(account)
+    return read(C_BattleNet.InviteFriend(account)) ~= false
+end
+
+local function invite(account)
+    local ok,requested = pcall(requestInvite,account)
+    return ok and requested
+end
+
+function auto:inviteMain(pressed,direct)
+    local _,ticket = self:manualStatus(true)
+    if not ticket or ticket ~= pressed then return end
+    local account = ticket.account
+    if ticket.request and not direct then
+        preview = nil
+        if not pcall(beginOffer,account) then report("Unable to request an invitation.") end
+        return
+    end
+    preview,requestedUntil = nil,GetTime()+lifetime
+    if not invite(account) then
+        requestedUntil = nil
+        report("Could not invite your Main. Use the game's party controls.")
+    end
 end
 
 local function sameRegistration(t)
@@ -131,7 +245,8 @@ local function sameRegistration(t)
 end
 
 local function valid(t,now,expected)
-    return sameRegistration(t) and eligible(t.db,t.id,t.session) and now >= t.start and now < t.deadline
+    return t.policy == groupRest() and sameRegistration(t) and eligible(t.db,t.id,t.session)
+        and now >= t.start and now < t.deadline
         and inWindow(t.role,t.expires) and active == expected
 end
 
@@ -139,7 +254,8 @@ end
 -- direction of the lookup ends this exchange even if the ID is later reused.
 local function verified(t)
     local id = resolve(t.row.peer)
-    if not id or id ~= t.account or not flag(IsResting) or not valid(t,GetTime(),t) then
+    if not id or id ~= t.account or (not t.allowAway and not flag(IsResting))
+        or not valid(t,GetTime(),t) then
         if active == t then active = nil end
         return false
     end
@@ -155,7 +271,11 @@ local function update(t)
     local now = GetTime()
     if not (now >= t.start and now < t.deadline) then
         active = nil
-        if t.role == "navigator" then report("Automatic grouping timed out. Group manually.") end
+        if t.requestAccount then
+            report("Invite request timed out. Check grouping settings on both accounts or Shift-click for a direct invite.")
+        elseif t.role == "navigator" then
+            report("Automatic grouping timed out. Use the travel panel to try again.")
+        end
         return
     end
     if t.role ~= "navigator" then return end
@@ -169,9 +289,21 @@ local function update(t)
     elseif not retries[t.attempt] or elapsed < retries[t.attempt] then return end
     if not valid(t,now,t) then active = nil return end
     if not t.account then
-        if not flag(IsResting) then return end
+        local resting = flag(IsResting)
+        if not resting and t.policy ~= "anywhere" then return end
         t.account = resolve(t.row.peer)
+        if t.requestAccount and t.account ~= t.requestAccount then active = nil return end
         if not t.account then return end
+        -- N on the offer requires Anywhere on BOTH accounts. An older
+        -- Main ignores this offer.
+        if not resting then
+            t.token = t.token.."N"
+            t.allowAway = true
+        end
+    elseif t.allowAway and not t.confirmed and flag(IsResting) then
+        -- Rest data may load late. A stricter or older Main can now
+        -- answer the ordinary offer. Reject late replies to the N offer.
+        t.token,t.allowAway = t.token:sub(1,-2),false
     end
     -- Count even a failed send. Skip missed slots and avoid sending twice
     -- within a second when the first successful lookup falls near a retry.
@@ -180,7 +312,11 @@ local function update(t)
 end
 
 local function challenge(t,token,expires,sender,now)
-    if not inWindow("main",expires) or not flag(IsResting) then return end
+    if not inWindow("main",expires) then return end
+    local navAway = token:sub(-1) == "N"
+    local mainAway = not flag(IsResting)
+    local policy = groupRest()
+    if (navAway and policy ~= "anywhere") or (mainAway and policy == "both") then return end
     if t then
         if t.role ~= "main" or sender ~= t.account or t.offers >= 4
             or expires < t.expires or (t.retryAfter[token] and now < t.retryAfter[token]) then return end
@@ -202,9 +338,17 @@ local function challenge(t,token,expires,sender,now)
         serial = serial+1
         t = nextOffer
         t.account, t.token, t.challenge = sender, token, t.session.."-"..serial
+        -- A resting Navigator must allow a non-resting Main. Bind
+        -- that permission to the exact challenge echoed in the final reply.
+        if mainAway and not navAway then t.challenge = t.challenge.."M" end
+        t.allowAway = navAway or mainAway
         active = t
         cooldown = now+lifetime
-    elseif (t.last and now < t.last+1) or not verified(t) then return end
+    elseif (t.last and now < t.last+1) or not verified(t) then return
+    elseif not mainAway and t.challenge:sub(-1) == "M" then
+        -- Retry under the original rest checks without extending the window.
+        t.challenge,t.allowAway,t.sent = t.challenge:sub(1,-2),false,false
+    end
     t.last, t.offers = now, t.offers+1
     if send(t,"C "..token.." "..t.challenge) then t.sent = true end
 end
@@ -213,25 +357,28 @@ local function receive(p,body,_,sender)
     if read(p) ~= prefix or type(read(body)) ~= "string" or #body > 80
         or not accountID(sender) then return end
     local t, now = active, GetTime()
-    local session,stamp = body:match("^R ([a-f0-9]+)%-([1-9]%d*)$")
+    local session,stamp,away = body:match("^R ([a-f0-9]+)%-([1-9]%d*)(N?)$")
     if session and #session == 24 and #stamp <= 10 then
-        return challenge(t,session.."-"..stamp,tonumber(stamp),sender,now)
+        return challenge(t,session.."-"..stamp..away,tonumber(stamp),sender,now)
     end
     if not t or t.account ~= sender then return end
-    local op,offer,nonce,index = body:match("^([CF]) ([a-f0-9]+%-%d+) ([a-f0-9]+)%-(%d+)$")
+    local op,offer,nonce,index,exception = body:match("^([CF]) ([a-f0-9]+%-%d+N?) ([a-f0-9]+)%-(%d+)(M?)$")
     if not op or #nonce ~= 24 or #index > 10 or index:sub(1,1) == "0" then return end
-    local key = nonce.."-"..index
+    if exception == "M" and (t.policy == "both" or offer:sub(-1) == "N") then return end
+    local key = nonce.."-"..index..exception
     if op == "C" and t.role == "navigator" and offer == t.token
         and t.replies < t.offers and (not t.nonce or (t.nonce == nonce and tonumber(index) >= t.index))
         and verified(t) then
         t.nonce, t.index, t.replies = nonce, tonumber(index), t.replies+1
-        if send(t,"F "..offer.." "..key) then t.confirmed = true end
+        if send(t,"F "..offer.." "..key) then
+            t.confirmed = true
+            pendingUntil,pendingPeer = t.deadline,t.row.peer
+        end
     elseif op == "F" and t.role == "main" and t.sent and offer == t.token
         and key == t.challenge and verified(t) then
         active = nil
         cooldown = now+lifetime
-        local ok = pcall(C_BattleNet.InviteFriend,sender)
-        report(ok and "Invitation requested for the registered Navigator."
+        report(invite(sender) and "Invitation requested for the registered Navigator."
             or "Automatic invitation unavailable. Invite manually.")
     end
 end
@@ -262,12 +409,7 @@ local function event(key,...)
         entered = true
         local login,reload = ...
         if (read(login) == true or login == 1) and (read(reload) == false or reload == 0) then
-            local t = candidate("navigator",nil,GetTime())
-            if t then
-                t.expires = serverTime()+lifetime
-                t.token = t.session.."-"..t.expires
-                active = t
-            end
+            beginOffer()
         end
     elseif key == "BN_CHAT_MSG_ADDON" then
         receive(...)
@@ -289,12 +431,28 @@ local function event(key,...)
             end
         end
     elseif key == "GROUP_ROSTER_UPDATE" then
-        if read(GetNumGroupMembers()) == 0 then
+        preview = nil
+        local count = read(GetNumGroupMembers())
+        if count == 0 then
+            singleMember = nil
             if accepted and accepted.groupSeen then accepted = nil end
             return
         end
+        -- A direct invitation may create a temporary one-player party.
+        -- Keep a display-only wait until the roster resolves, even after
+        -- the local retry delay. Never make a grouped player actionable.
+        if count == 1 and requestedUntil and not api.IsInRaid()
+            and (singleMember or read(GetTime()) < requestedUntil) then
+            singleMember = true
+            return
+        end
+        singleMember = nil
         -- A completed group may immediately switch to another Navigator.
-        active, cooldown = nil, 0
+        active, cooldown, requestedUntil = nil, 0, nil
+        if pendingPeer and read(GetNumGroupMembers()) == 2 and not api.IsInRaid()
+            and read(UnitGUID("party1")) == pendingPeer then
+            pendingUntil,pendingPeer = nil,nil
+        end
         if accepted then
             accepted.groupSeen = true
             if accepted.returned then finishAcceptance(accepted) end

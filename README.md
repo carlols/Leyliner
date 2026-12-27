@@ -51,7 +51,13 @@ keep playing together.
 default. Enable it in **Settings** on both accounts. With both characters
 solo, log in your Main first, then your linked Navigator. Your Main sends
 the invitation and your Navigator accepts it automatically. You still
-choose when to use the scroll.
+choose when to use the scroll. By default, both characters must be resting
+to group automatically. To group while your Main is adventuring, choose
+**Navigator resting** under **Grouping requirements** on both accounts.
+If you are already online and solo, click **Request invite** on the
+Navigator to ask your Main to lead. For a direct invitation, Shift-click
+and accept on your Main.
+Both characters must still rest before travelling.
 
 ## Plan your next trip
 

@@ -108,6 +108,495 @@ def register(source, info=True):
     return m.save(), n.save()
 
 
+def manual_invitation(source, main, nav):
+    def solo():
+        return Client(source, True, nav, solo=True)
+
+    m, n = Client(source, saved=main, solo=True), solo()
+    m.g.rest = False
+    assert not m.f.hasButton("Invite Main")
+    b = n.f.button("Invite Main")
+    assert n.vm.eval("inviteButton.parent == navButton.parent and not inviteButton.type1")
+    assert b.width == n.g.navButton.width == 206 and b.height == 32 and b.anchor == "BOTTOM"
+    assert b.caption.text == "Invite Main" and n.g.navButton.detail.text == "One-shot"
+    b.fire(b, "OnEnter")
+    assert n.g.GameTooltip.IsOwned(n.g.GameTooltip, b)
+    tip = n.vm.eval("table.concat(GameTooltip.lines, ' ')")
+    assert "Accept the invitation on your Main." in tip and "Shift-click" not in tip
+    assert n.vm.eval("""GameTooltip.anchor == "ANCHOR_NONE" and GameTooltip.point[1]=="BOTTOM"
+        and GameTooltip.point[2]==navButton.parent and GameTooltip.point[3]=="TOP"
+        and GameTooltip.point[5]>0""")
+    n.f.click("Invite Main")
+    assert n.g.invites == 1 and not n.g.sends and not n.g.accepts
+    assert n.f.hasButton("Invite requested") and not b.mouseEnabled
+    assert not n.g.GameTooltip.IsOwned(n.g.GameTooltip, b)
+    n.f.click("Invite requested")
+    assert n.g.invites == 1 and not n.g.prepared()
+    m.f.event("PARTY_INVITE_REQUEST", "Lyra", *([None]*6), "Player-Lyra")
+    assert not m.g.accepts and not m.g.hidden
+    # Model manual acceptance with a roster update. No live invite or cast.
+    for c in (m, n):
+        c.f.group(2)
+    exchange(m, n)
+    assert not b.IsVisible(b) and not m.g.prepared()
+    m.g.rest = True
+    m.f.event("PLAYER_UPDATE_RESTING")
+    assert m.g.prepared()
+    n.f.group(0)
+    assert n.f.hasButton("Invite Main")
+
+    n = solo()
+    n.g.rest = False
+    n.f.event("PLAYER_UPDATE_RESTING")
+    n.f.click("Invite Main")
+    n.f.advance(14)
+    assert n.f.hasButton("Invite requested")
+    n.f.advance(1)
+    assert n.f.hasButton("Invite Main") and n.g.invites == 1
+    n.f.click("Invite Main")
+    assert n.g.invites == 2 and not n.g.sends
+
+    # A direct invitation can temporarily make the sender a solo leader.
+    for final_count in (0, 2):
+        n = solo()
+        n.f.click("Invite Main")
+        n.f.advance(.5)
+        n.f.group(1)
+        n.f.advance(20)
+        assert n.f.hasButton("Invite pending") and not n.g.inviteButton.mouseEnabled
+        n.f.click("Invite pending")
+        assert n.g.invites == 1
+        n.f.group(final_count)
+        assert n.f.hasButton("Invite Main") == (final_count == 0)
+        assert not n.f.hasButton("Invite pending")
+    n = solo()
+    n.f.group(1)
+    assert not n.g.inviteButton.IsVisible(n.g.inviteButton)
+
+    for change in (
+        "forward.isOnline=false", "reverse.playerGuid='Player-Other'",
+        "forward.gameAccountID=99", "reverse.gameAccountID=99",
+        "C_BattleNet.InviteFriend=nil", "C_BattleNet.GetGameAccountInfoByID=nil",
+        "loaded.FlowNavigator=true", "dead=true", "function IsInRaid() return true end",
+        "local d=FlowNavTravelDB.characters; d['Player-Lyra']={role='navigator',mainGUID='Player-Aster'}",
+        "local d=FlowNavTravelDB.mainAddresses; d['Player-Aster']={name='Aster'}",
+    ):
+        n = solo()
+        release = n.f.held("Invite Main")
+        n.vm.execute(change)
+        release()
+        assert not n.g.invites and not n.g.accepts, change
+    for interrupt in (lambda f: f.group(2), lambda f: f.fight(True),
+                      lambda f: f.cmd("move"), lambda f: f.event("PLAYER_LEAVING_WORLD")):
+        n = solo()
+        release = n.f.held("Invite Main")
+        interrupt(n.f)
+        release()
+        assert not n.g.invites and not n.g.violations
+
+    n = solo()
+    n.g.forward.isOnline = False
+    n.f.advance(2)
+    assert n.f.hasButton("Main unavailable")
+    n.g.forward.isOnline = True
+    n.f.advance(2)
+    n.f.fight(True)
+    assert n.f.hasButton("In combat")
+    n.f.fight(False)
+    assert n.f.hasButton("Invite Main") and not n.g.violations
+    for failure in ("return false", "error('unavailable')"):
+        n.vm.execute("lastReport=nil function print(line) lastReport=line end")
+        n.vm.execute("function C_BattleNet.InviteFriend() " + failure + " end")
+        n.f.click("Invite Main")
+        assert "Use the game's party controls" in n.g.lastReport
+        assert n.f.hasButton("Invite Main") and not n.g.invites
+
+    # Display lookups are throttled, but even a recent result must be
+    # rechecked before submitting. Auto-only APIs are optional here.
+    n = solo()
+    n.vm.execute("""
+        local lookup = C_BattleNet.GetGameAccountInfoByGUID
+        lookups = 0
+        function C_BattleNet.GetGameAccountInfoByGUID(guid)
+            lookups = lookups+1
+            return lookup(guid)
+        end
+        C_BattleNet.SendGameData, AcceptGroup = nil,nil
+    """)
+    for _ in range(5):
+        n.f.advance(.31)
+    assert n.g.lookups == 0
+    n.f.click("Invite Main")
+    assert n.g.lookups == 1 and n.g.invites == 1
+    n = solo()
+    n.g.reverse.playerGuid = n.f.secret
+    n.f.click("Invite Main")
+    assert not n.g.invites
+
+    saved = deepcopy(nav)
+    saved["FlowNavTravelDB"]["settings"]["auto"] = True
+    n = Client(source, True, saved, solo=True)
+    n.f.click("Auto-grouping...")
+    n.f.advance(.5)
+    assert n.g.sends == 1 and not n.g.invites
+    n.vm.execute("function print(line) lastReport=line end")
+    n.f.advance(15)
+    assert "Automatic grouping timed out. Use the travel panel" in n.g.lastReport
+    b = n.f.button("Request invite")
+    b.fire(b, "OnEnter")
+    tip = n.vm.eval("table.concat(GameTooltip.lines, ' ')")
+    assert "enabled on both accounts" in tip and "stricter rest rule" in tip
+    assert "Shift-click for a direct invite. Accept on your Main." in tip
+    assert "Both characters must be resting to travel." in tip
+    n.g.shiftHeld = True
+    n.f.click("Request invite")
+    assert n.g.invites == 1 and not n.g.accepts
+
+
+def grouping_requirements(source, main, nav):
+    choices = {"both": "Both resting", "navigator": "Navigator resting", "anywhere": "Anywhere"}
+    for is_nav, saved in enumerate((main, nav)):
+        for invalid in (None, "future", True):
+            data = deepcopy(saved)
+            data["FlowNavTravelPreferences"]["groupRest"] = invalid
+            c = Client(source, is_nav, data)
+            assert c.g.FlowNavTravelPreferences.groupRest == "both"
+        c.f.cmd()
+        c.f.click("Settings")
+        assert not c.f.has("Grouping requirements")
+        c.f.click("Automatic grouping: Off")
+        previous = "Both resting"
+        for key in ("navigator", "anywhere", "both"):
+            c.f.click("Grouping requirements: " + previous)
+            c.f.click(choices[key])
+            previous = choices[key]
+            assert c.f.hasButton("Grouping requirements: " + previous)
+            assert c.g.FlowNavTravelDB.settings.auto and not c.g.sends
+            assert Client(source, is_nav, c.save()).g.FlowNavTravelPreferences.groupRest == key
+
+    def pair(mp, np, mr, nr):
+        clients = []
+        for role, data, policy, resting in ((False, main, mp, mr), (True, nav, np, nr)):
+            saved = deepcopy(data)
+            saved["FlowNavTravelDB"]["settings"]["auto"] = True
+            saved["FlowNavTravelPreferences"]["groupRest"] = policy
+            clients.append(Client(source, role, saved, solo=True,
+                                  after_login=lambda g: setattr(g, "rest", resting)))
+        clients[1].f.advance(.5)
+        return clients
+
+    def deliver(dst, packet, sender):
+        dst.f.event("BN_CHAT_MSG_ADDON", "FlowNavTI2", packet, "WHISPER", sender)
+
+    def invite(n):
+        n.f.event("PARTY_INVITE_REQUEST", "Aster", *([None]*6), "Player-Aster")
+
+    # Let the login offer expire. A new click must start a fresh handshake
+    # while still respecting both accounts' policy and the travel guards.
+    for policy, enabled, expected in (("navigator", True, True), ("both", True, False),
+                                      ("navigator", False, False)):
+        m, n = pair(policy, "navigator", False, True)
+        m.f.advance(16)
+        n.f.advance(16)
+        if not enabled:
+            m.f.cmd("auto off")
+        old = n.g.packet
+        n.f.click("Request invite")
+        assert n.f.hasButton("Requesting...") and not n.g.inviteButton.mouseEnabled
+        n.f.click("Requesting...")
+        n.f.advance(.5)
+        assert n.g.packet.startswith("R ") and old != n.g.packet
+        deliver(m, old, 22)
+        assert not m.g.sends
+        deliver(m, n.g.packet, 22)
+        if expected:
+            deliver(n, m.g.packet, 11)
+            n.f.advance(.31)
+            assert n.f.hasButton("Invite pending")
+            deliver(m, n.g.packet, 22)
+            invite(n)
+            assert m.g.invites == n.g.accepts == 1 and not n.g.invites
+            for c in (m, n):
+                c.f.group(2)
+            exchange(m, n)
+            assert not m.g.prepared() and not n.g.inviteButton.IsVisible(n.g.inviteButton)
+        else:
+            assert not m.g.sends
+            n.vm.execute("function print(line) lastReport=line end")
+            n.f.advance(15)
+            assert "Check grouping settings on both accounts" in n.g.lastReport
+            assert "Shift-click for a direct invite" in n.g.lastReport
+            invite(n)
+            assert n.f.hasButton("Request invite")
+            assert not n.g.accepts and not m.g.invites and not n.g.invites
+
+    m, n = pair("anywhere", "anywhere", False, False)
+    n.f.advance(16)
+    release = n.f.held("Request invite")
+    n.g.shiftHeld = True
+    release()
+    assert not n.g.invites and n.f.hasButton("Request invite")
+    n.g.shiftHeld = False
+    n.f.click("Request invite")
+    n.vm.execute("forward.gameAccountID=99; reverse.gameAccountID=99")
+    n.f.advance(.5)
+    assert n.g.sends == 1 and not n.g.invites
+
+    # A click must never silently become a direct invite if eligibility
+    # changes between pressing and releasing the button.
+    m, n = pair("both", "both", True, True)
+    n.f.advance(16)
+    release = n.f.held("Request invite")
+    n.g.rest = False
+    release()
+    n.f.advance(.5)
+    assert n.f.hasButton("Invite Main") and not n.g.invites and n.g.sends == 1
+    n.g.rest = True
+    n.f.event("PLAYER_UPDATE_RESTING")
+    n.f.click("Request invite")
+    n.f.advance(.5)
+    offer = n.g.packet
+    assert n.g.sends == 2
+    n.f.fight(True)
+    n.f.fight(False)
+    m.f.advance(17)
+    deliver(m, offer, 22)
+    deliver(n, m.g.packet, 11)
+    invite(n)
+    assert n.g.sends == 2 and not n.g.accepts and not n.g.invites
+
+    for mp in choices:
+        for np in choices:
+            for mr, nr in ((True, True), (False, True), (True, False), (False, False)):
+                m, n = pair(mp, np, mr, nr)
+                expected = (mr and nr or nr and "both" not in (mp, np)
+                            or mp == np == "anywhere")
+                for src, dst, sender, op in ((n, m, 22, "R"), (m, n, 11, "C"), (n, m, 22, "F")):
+                    if not src.g.packet or not src.g.packet.startswith(op + " "):
+                        break
+                    assert len(src.g.packet) <= 80
+                    deliver(dst, src.g.packet, sender)
+                invite(n)
+                assert m.g.invites == n.g.accepts == int(expected), (mp, np, mr, nr)
+                if expected:
+                    m.f.group(2)
+                    n.f.group(2)
+                    exchange(m, n)
+                    assert bool(m.g.prepared()) == (mr and nr)
+                    for c in (m, n):
+                        c.g.rest = True
+                        c.f.event("PLAYER_UPDATE_RESTING")
+                    exchange(m, n)
+                    assert m.g.prepared()
+
+    # Carry each invitation path through a real pair of simulated panels.
+    # Only the synthetic roster event represents manual acceptance.
+    for path in ("manual", "timeout", "navigator", "anywhere"):
+        for stay in (False, True):
+            mp = "both" if path == "timeout" else "anywhere"
+            np = "anywhere" if path == "anywhere" else "navigator"
+            m, n = pair(mp, np, False, path != "anywhere")
+            m.f.advance(.5)
+            if path == "timeout":
+                deliver(m, n.g.packet, 22)
+                for delay in (1.5, 3, 4):
+                    m.f.advance(delay)
+                    n.f.advance(delay)
+                    deliver(m, n.g.packet, 22)
+                m.f.advance(6.1)
+                n.f.advance(6.1)
+                assert n.g.sends == 4 and not m.g.sends
+            elif path == "manual":
+                # Cancel before any challenge. A late challenge cannot rearm it.
+                n.f.cmd("auto off")
+                n.f.advance(.31)
+                deliver(m, n.g.packet, 22)
+                deliver(n, m.g.packet, 11)
+                assert n.g.sends == 1
+            if path in ("manual", "timeout"):
+                n.g.shiftHeld = path == "timeout"
+                n.f.click("Request invite" if path == "timeout" else "Invite Main")
+                m.f.event("PARTY_INVITE_REQUEST", "Lyra", *([None]*6), "Player-Lyra")
+                assert n.g.invites == 1 and not m.g.invites and not m.g.accepts
+            else:
+                deliver(m, n.g.packet, 22)
+                deliver(n, m.g.packet, 11)
+                deliver(m, n.g.packet, 22)
+                invite(n)
+                assert n.g.accepts == m.g.invites == 1 and not n.g.invites
+            n.f.group(2)
+            m.f.group(2)
+            exchange(m, n)
+            assert not n.g.inviteButton.IsVisible(n.g.inviteButton)
+            assert not m.g.prepared() and not m.g.boundTravel()
+            if stay:
+                m.f.cmd("stay")
+                exchange(m, n)
+            m.g.rest = True
+            m.f.event("PLAYER_UPDATE_RESTING")
+            exchange(m, n)
+            if path == "anywhere":
+                assert not m.g.prepared() and not m.g.boundTravel()
+                n.g.rest = True
+                n.f.event("PLAYER_UPDATE_RESTING")
+                exchange(m, n)
+            assert m.g.boundTravel()
+            m.cast()
+            exchange(m, n)
+            n.g.near = True
+            n.f.advance(.5)
+            assert not n.g.leaves
+            n.f.advance(.5)
+            assert n.g.leaves == int(not stay)
+            if not stay:
+                n.f.group(0)
+                assert "/logout" in n.g.prepared() and not n.f.hasButton("Invite Main")
+            totals = m.save()["FlowNavTravelHistory"]["mains"]["Player-Aster"]["total"]
+            assert totals == dict(oneShot=int(not stay), stayGrouped=int(stay))
+
+    # Hold F in transit. Cancelling consent must stop acceptance immediately
+    # without letting a reverse invite race the Main's outstanding challenge.
+    for reason in ("policy", "off", "combat"):
+        m, n = pair("navigator", "navigator", False, True)
+        m.f.advance(.5)
+        deliver(m, n.g.packet, 22)
+        deliver(n, m.g.packet, 11)
+        reply = n.g.packet
+        assert reply.startswith("F ")
+        if reason == "policy":
+            n.f.cmd()
+            n.f.click("Settings")
+            n.f.click("Grouping requirements: Navigator resting")
+            n.f.click("Both resting")
+        elif reason == "off":
+            n.f.cmd("auto off")
+        else:
+            n.f.fight(True)
+            n.f.fight(False)
+        n.f.advance(.5)
+        m.f.advance(.5)
+        assert n.f.hasButton("Invite pending") and not n.g.inviteButton.mouseEnabled
+        n.f.click("Invite pending")
+        deliver(m, reply, 22)
+        invite(n)
+        assert m.g.invites == 1 and not n.g.invites and not n.g.accepts
+        assert not n.g.hidden and not n.g.prepared()
+        n.f.advance(13.5)
+        assert n.f.hasButton("Invite pending")
+        n.f.advance(.5)
+        n.g.shiftHeld = reason != "off"
+        n.f.click("Invite Main" if reason == "off" else "Request invite")
+        assert n.g.invites == 1 and not n.g.accepts
+
+    # A repeated confirmation does not restart the deadline. An unrelated
+    # roster cannot clear the wait, but a completed linked duo can.
+    for linked in (False, True):
+        m, n = pair("anywhere", "anywhere", False, False)
+        for delay in (0, 1.5):
+            if delay:
+                m.f.advance(delay)
+                n.f.advance(delay)
+            deliver(m, n.g.packet, 22)
+            deliver(n, m.g.packet, 11)
+            assert n.g.packet.startswith("F ")
+        assert n.g.sends == 4
+        n.f.cmd("auto off")
+        if not linked:
+            n.vm.execute("""
+                local guid = UnitGUID
+                function UnitGUID(unit)
+                    if unit=="party1" then return "Player-Other" end
+                    return guid(unit)
+                end
+            """)
+        n.f.group(2)
+        n.f.group(0)
+        if not linked:
+            n.f.advance(12.5)
+            assert n.f.hasButton("Invite pending")
+            n.f.advance(.5)
+        assert n.f.hasButton("Invite Main") and not n.g.invites
+
+    # A rejected transmission never gave the Main a usable confirmation.
+    m, n = pair("anywhere", "anywhere", False, False)
+    deliver(m, n.g.packet, 22)
+    n.g.result = 1
+    deliver(n, m.g.packet, 11)
+    n.f.cmd("auto off")
+    n.f.advance(.5)
+    n.f.click("Invite Main")
+    assert n.g.invites == 1
+
+    # A successful Lua call can still explicitly reject the invitation.
+    for result, success in (("return false", False), ("error('unavailable')", False),
+                            ("return true", True), ("return", True)):
+        m, n = pair("both", "both", True, True)
+        m.vm.execute("function print(line) lastReport=line end")
+        m.vm.execute("function C_BattleNet.InviteFriend() attempts=(attempts or 0)+1; " + result + " end")
+        deliver(m, n.g.packet, 22)
+        deliver(n, m.g.packet, 11)
+        deliver(m, n.g.packet, 22)
+        deliver(m, n.g.packet, 22)
+        assert m.g.attempts == 1
+        assert ("Invitation requested" in m.g.lastReport) == success
+        assert ("Automatic invitation unavailable" in m.g.lastReport) != success
+
+    # Late rest data lets the ordinary exchange recover on the next retry.
+    for mp, np, mr, nr in (("navigator", "both", False, True), ("both", "anywhere", True, False)):
+        m, n = pair(mp, np, mr, nr)
+        deliver(m, n.g.packet, 22)
+        if m.g.packet:
+            deliver(n, m.g.packet, 11)
+        assert not m.g.invites and n.g.sends == 1
+        m.g.rest = n.g.rest = True
+        m.f.advance(2)
+        n.f.advance(1.5)
+        deliver(m, n.g.packet, 22)
+        deliver(n, m.g.packet, 11)
+        deliver(m, n.g.packet, 22)
+        invite(n)
+        assert m.g.invites == n.g.accepts == 1
+
+    # A reply stripped of the exception cannot satisfy a relaxed challenge.
+    for nr, suffix in ((True, "M"), (False, "N")):
+        m, n = pair("anywhere", "anywhere", False, nr)
+        deliver(m, n.g.packet, 22)
+        deliver(n, m.g.packet, 11)
+        reply = n.g.packet
+        assert reply.startswith("F ") and suffix in reply
+        deliver(m, reply.replace(suffix, ""), 22)
+        deliver(m, reply + suffix, 22)
+        deliver(m, reply, 99)
+        assert not m.g.invites
+        deliver(m, reply, 22)
+        deliver(m, reply, 22)
+        assert m.g.invites == 1
+
+    for side in ("main", "navigator"):
+        m, n = pair("navigator", "navigator", False, True)
+        deliver(m, n.g.packet, 22)
+        deliver(n, m.g.packet, 11)
+        c = m if side == "main" else n
+        c.f.cmd()
+        c.f.click("Settings")
+        c.f.click("Grouping requirements: Navigator resting")
+        c.f.click("Both resting")
+        deliver(m, n.g.packet, 22)
+        invite(n)
+        assert not (m.g.invites if side == "main" else n.g.accepts)
+
+    m, n = pair("anywhere", "navigator", False, True)
+    deliver(m, n.g.packet, 22)
+    n.g.rest = False
+    deliver(n, m.g.packet, 11)
+    assert n.g.sends == 1
+    m, n = pair("anywhere", "anywhere", False, False)
+    deliver(m, n.g.packet, 22)
+    n.f.fight(True)
+    deliver(n, m.g.packet, 11)
+    assert n.g.sends == 1 and not n.g.accepts
+
+
 def automatic_group(source, main, nav):
     m, n = Client(source, saved=main), Client(source, True, nav)
     for c, hint in [(m, "Invite linked Navigators"), (n, "Request and accept")]:
@@ -1224,6 +1713,67 @@ def activation_races(pair):
         assert not n.g.leaves
         n.f.advance(.5)
         assert n.g.leaves == 1
+
+
+def unfinished_activation(pair):
+    def wait(m, n, seconds):
+        for _ in range(seconds):
+            m.f.advance(1)
+            n.f.advance(1)
+            exchange(m, n)
+
+    # A combat reset changes the Main token. A fresh click after a quiet
+    # interval must use the new route and the new location exactly once.
+    for delay in (12, 200):
+        m, n = pair()
+        m.f.fight(True)
+        m.f.fight(False)
+        n.g.location = "Everlook"
+        exchange(m, n)
+        wait(m, n, delay)
+        assert not n.g.leaves and m.g.FlowNavTravelHistory is None
+        assert m.g.boundTravel() and m.g.prepared()
+        m.cast(guid="retry")
+        m.cast(guid="retry")
+        history = m.save()["FlowNavTravelHistory"]["mains"]["Player-Aster"]
+        assert history["total"] == dict(oneShot=1, stayGrouped=0)
+        assert history["rows"][1]["destination"] == "Everlook"
+        notice = m.g.popTravel()
+        assert notice and notice.startswith("L ") and not m.g.popTravel()
+        n.receive(notice)
+        n.f.advance(.5)
+        assert not n.g.leaves
+        n.f.advance(.5)
+        assert n.g.leaves == 1
+
+    # A second press restarts the quiet interval. Delayed successes on a
+    # different route must stay blocked, even after a state refresh.
+    for clicks in ((), (11,), (11, 2)):
+        m, n = pair()
+        m.f.fight(True)
+        m.f.fight(False)
+        exchange(m, n)
+        for seconds in clicks:
+            wait(m, n, seconds)
+            assert m.g.prepared()
+        if not clicks:
+            wait(m, n, 20)
+        m.cast(guid="old")
+        assert not m.g.popTravel() and m.g.FlowNavTravelHistory is None
+        assert not n.g.leaves
+
+    # An ambiguous click with no success also expires. Preserve the new
+    # Navigator mode without sending a One-shot departure notice.
+    m, n = pair()
+    n.f.cmd("stay")
+    exchange(m, n)
+    assert m.g.prepared()
+    wait(m, n, 12)
+    assert m.g.prepared()
+    m.cast(guid="stay")
+    history = m.save()["FlowNavTravelHistory"]["mains"]["Player-Aster"]
+    assert history["total"] == dict(oneShot=0, stayGrouped=1)
+    assert not m.g.popTravel() and not n.g.leaves
 
 
 def arrival_interleavings(pair):
@@ -3920,7 +4470,7 @@ def preference_migration(source, main, nav):
     """Simulate separate per-character files sharing one account save."""
     db, session, state, account = SAVES[:4]
     character = "FlowNavTravelLauncher"
-    defaults = dict(version=1, windowWidth="wide", detailed=False, panelLocked=True, panelScale=100, chime="chime",
+    defaults = dict(version=1, groupRest="both", windowWidth="wide", detailed=False, panelLocked=True, panelScale=100, chime="chime",
                     readinessChat=True, infoBanners=True, rememberPositions=True, learnRest=True,
                     markers="all", placeMarkers="all", markerSize=100, markerContinents=True, markerStars=True, mapButton=True)
     assert main[account] == defaults and nav[account] == defaults
@@ -4944,6 +5494,8 @@ def exercise(bundle, version):
     orbit_removal(source, main)
     orbit(source, main, nav)
     leyliner(source, main, nav)
+    manual_invitation(source, main, nav)
+    grouping_requirements(source, main, nav)
     automatic_group(source, main, nav)
     for addon in ("FlowNavigator", "FlowNavInvite", "FlowNavBridge", "FlowNavTravel"):
         c = Client(source, saved=main, conflict=addon)
@@ -4966,6 +5518,7 @@ def exercise(bundle, version):
     history_controls(source, pair)
     mode_switch_races(pair)
     activation_races(pair)
+    unfinished_activation(pair)
     summon_recovery(pair)
     arrival_interleavings(pair)
     arrival_route_changes(source, pair)

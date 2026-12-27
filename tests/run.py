@@ -4,6 +4,7 @@ from lupa.lua51 import LuaRuntime
 from adapter_clients import run_adapter_tests
 from registration_ui import run_ui_tests
 from native_travel import run_travel_tests
+from performance import run as run_performance_tests
 from save_rehearsal import run as run_save_rehearsal
 
 here = Path(__file__).resolve().parent
@@ -34,3 +35,5 @@ print('REGISTRATION UI PASS')
 run_travel_tests()
 print("LEYLINER TRAVEL AND INTERFACE PASS")
 run_save_rehearsal()
+run_performance_tests()
+print("OFFLINE PERFORMANCE BUDGETS AND TRAVEL GUARDS PASS")

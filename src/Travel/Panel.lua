@@ -1,6 +1,6 @@
 -- Native controls are created and changed only outside combat. Packet data
 -- never enters the secure attributes. Recheck the live route on every click.
-local current, allowed, toggle, report, scroll, font = ...
+local current, allowed, toggle, report, scroll, font, auto = ...
 BINDING_HEADER_LEYLINER = "Leyliner"
 _G["BINDING_NAME_CLICK FlowNavTravelCast:LeftButton"] = "Liminal Passage to registered Navigator"
 local macros = {
@@ -17,6 +17,7 @@ local turquoise, amber = {.31,.93,.79}, {1,.77,.39}
 local red, grey, white = {1,.52,.52}, {.68,.75,.81}, {1,1,1}
 
 local locked,scale,grip = true,1,nil
+local invite, ticket, pressed, directPress
 
 local function place(db)
     root:SetScale(scale)
@@ -177,6 +178,83 @@ local function loadIcon()
     end
 end
 
+local function inviteTip(b)
+    if not ticket then hideDestination(b) return end
+    GameTooltip:SetOwner(b,"ANCHOR_NONE")
+    GameTooltip:ClearAllPoints()
+    GameTooltip:SetPoint("BOTTOM",root,"TOP",0,6)
+    if ticket.request then
+        GameTooltip:SetText("Ask "..ticket.name.." to invite you")
+        GameTooltip:AddLine("Automatic grouping must be enabled on both accounts.")
+        GameTooltip:AddLine("The stricter rest rule applies.")
+        GameTooltip:AddLine("Shift-click for a direct invite. Accept on your Main.")
+    else
+        GameTooltip:SetText("Invite "..ticket.name.." to your party")
+        GameTooltip:AddLine("Accept the invitation on your Main.")
+    end
+    GameTooltip:AddLine("Both characters must be resting to travel.")
+    GameTooltip:Show()
+end
+
+local function paintInvite(text,nextTicket)
+    if ticket ~= nextTicket then pressed = nil end
+    ticket = nextTicket
+    if not text then
+        hideDestination(invite)
+        invite:Hide()
+        return
+    end
+    local waiting = text == "Invite requested" or text == "Auto-grouping..."
+        or text == "Invite pending" or text == "Requesting..."
+    local color = ticket and turquoise or waiting and amber or grey
+    invite.caption:SetText(text)
+    invite.caption:SetTextColor(unpack(color))
+    local cell = ticket and 0 or waiting and 7 or 6
+    invite.symbol:SetTexCoord(cell/8,(cell+1)/8,0,.5)
+    invite.symbol:SetVertexColor(unpack(color))
+    if ticket then invite.plus:Show() else invite.plus:Hide() end
+    invite:EnableMouse(ticket ~= nil)
+    invite:Show()
+    if GameTooltip:IsOwned(invite) then inviteTip(invite) end
+end
+
+local function createInvite()
+    invite = button(nil,"BOTTOM",modeHeight)
+    invite.stripe:Hide()
+    invite.caption = label(invite,34,0,"travelTitle")
+    invite.caption:SetWidth(compactWidth-68)
+    invite.caption:SetJustifyH("CENTER")
+    invite.symbol = invite:CreateTexture(nil,"ARTWORK")
+    invite.symbol:SetTexture(art.."OrbitIcons")
+    invite.symbol:SetSize(16,16)
+    invite.symbol:SetPoint("RIGHT",invite,"RIGHT",-15,0)
+    invite.plus = label(invite,compactWidth-16,4)
+    invite.plus:SetText("+")
+    invite.plus:SetTextColor(unpack(amber))
+    invite:SetScript("OnEnter",inviteTip)
+    invite:SetScript("OnLeave",hideDestination)
+    invite:SetScript("OnHide",function(b)
+        pressed,ticket = nil,nil
+        hideDestination(b)
+    end)
+    invite:SetScript("OnMouseDown",function(_,key)
+        pressed = key == "LeftButton" and ticket or nil
+        directPress = IsShiftKeyDown()
+    end)
+    invite:SetScript("OnClick",function(b,key)
+        local target = pressed
+        pressed = nil
+        if not target or target ~= ticket or key ~= "LeftButton" or visible ~= "navigator"
+            or editing or moving or dragging or InCombatLockdown() or not b:IsVisible() then return end
+        local ok,db = pcall(current)
+        if not ok or not db then return end
+        if target.request and directPress ~= IsShiftKeyDown() then return end
+        auto:inviteMain(target,directPress)
+        paintInvite(auto:manualStatus())
+    end)
+    invite:Hide()
+end
+
 local function create(db)
     root = CreateFrame("Frame",nil,UIParent)
     root:SetSize(compactWidth,rowHeight+gap+modeHeight)
@@ -278,6 +356,13 @@ function panel:draw(db,kind,name,line,once,count,tone)
     visible,travelReady = nil,false
     if InCombatLockdown() then
         if dragging then deferredStop = true end
+        pressed,ticket = nil,nil
+        -- Only change the ordinary button's text during lockdown.
+        if invite and invite:IsVisible() then
+            invite.caption:SetText("In combat")
+            invite.caption:SetTextColor(unpack(grey))
+            hideDestination(invite)
+        end
         return
     end
     if deferredStop then stopDrag() end
@@ -291,6 +376,11 @@ function panel:draw(db,kind,name,line,once,count,tone)
     local movable = not locked and not move and (kind=="navigator" or kind=="travel")
     if not move and not movable then stopDrag() end
     if movable then grip:Show() else grip:Hide() end
+    if kind == "navigator" and db and not move and not line then
+        local text,target = auto:manualStatus()
+        if text and not invite then createInvite() end
+        if invite then paintInvite(text,target) end
+    elseif invite then paintInvite(nil) end
     if not db or not (kind or move) then root:Hide() return end
     -- Clamp and drag the actual visible width, including in Edit Mode.
     local width = (kind == "navigator" or kind == "logout") and compactWidth or mainWidth
