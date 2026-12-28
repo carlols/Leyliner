@@ -4,7 +4,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
-VERSION = "1.0.1-dev"
+VERSION = "1.0.2-dev"
 
 
 def release_version():

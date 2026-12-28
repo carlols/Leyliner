@@ -124,6 +124,10 @@ the matching invitation automatically.
 To lead with the Navigator instead, **Shift-click Request invite** or
 click **Invite Main** when that label is shown. Accept on the Main.
 
+For example, a solo Navigator can see **One-shot** above **Request invite**.
+The top row shows what happens after arrival. The lower row controls who
+sends the invitation and disappears once the pair is grouped.
+
 | Navigator panel | What’s happening |
 | --- | --- |
 | **Auto-grouping...** | The Navigator is trying to group on login. |
@@ -131,7 +135,7 @@ click **Invite Main** when that label is shown. Accept on the Main.
 | **Invite requested** | Leyliner asked the game to send a direct invite. |
 | **Invite pending** | An invitation or reply may still be in progress. |
 
-If a request times out, check that your Main is online and review
+If **Requesting...** times out, check that your Main is online and review
 **Grouping requirements** on both accounts. Leyliner never sends a
 direct invitation automatically after a timeout. Wait for the button
 to become available before retrying. The 15-second retry delay can
