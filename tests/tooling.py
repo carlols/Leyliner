@@ -30,7 +30,7 @@ built = bundle()
 assert set(built) == expected
 if release:
     # Derive the expected payload from development independently of release assembly.
-    version = "1.0.1"
+    version = "1.0.2"
     assert VERSION == version + "-dev"
     for name in expected:
         if not name.endswith((".ttf", ".tga")):

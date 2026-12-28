@@ -159,14 +159,29 @@ leaders through travel readiness. The earlier 18M-A6 run below covers
 One-shot arrival on the earlier build. Keep that evidence separate from
 the current build and the simulated travel scenarios.
 
-For further travel verification, accept a direct invitation with the Main
-outside a rest area, then return to rest. Check One-shot departure and
-Stay grouped arrival on separate trips with the Navigator leading. Also
-check combat recovery and the interrupted activation case described above.
+### Forever 1.60.1 travel verification (18O)
 
-Before release, keep the current Main and arrival images. Add a sanitized
-solo Navigator example to the GitHub guide and CurseForge gallery after
-live verification. Review the featured Travel panel caption and description.
+The owner tested the merged development build before the 1.0.2 version
+change. With the Navigator leading, Stay grouped retained the party without
+a logout offer. One-shot kept the party through the summon prompt and
+disbanded after arrival. Each trip consumed one scroll and added one
+matching history entry. Only the Navigator's explicit logout click returned
+that client to character selection. Automatic grouping worked on relog.
+
+With the Main leading, the travel panel disappeared in combat, returned
+outside rest with travel blocked and became ready on returning to rest.
+The owner heard one chime with no repeat over 15 seconds and reported no
+Lua errors. No scroll was consumed during this check. A separate loss of
+all client audio cleared after switching output devices and switching back.
+The cause is unknown.
+
+Combat did not interrupt a travel press. M-04 retains offline coverage
+only. Defer the live retry until an unconsumed interruption can be isolated.
+Target interface 16001 only. Revisit 1.60.2 when available live.
+
+The guide now includes a text example of the solo Navigator rows. For the
+gallery, review a sanitized invitation example and the featured Travel
+panel caption and description before publication.
 
 ## Automatic grouping requirements
 
@@ -300,10 +315,13 @@ unexpected missing or blocked data.
 
 ## Release checks
 
-For 1.0.1, the manifest adds the flowgon author field. Compared with 1.0.0,
-only the version stamp should change in the generated Lua. Keep the download
-links pointed at the latest published release so they work before a new tag
-is published. The 1.0.0 screenshots still show the same gameplay.
+For 1.0.2, compare packaged gameplay with the tested merged development
+build, allowing only the version stamp to change. Keep download links
+pointed at the latest published release. Keep the GitHub travel detail,
+arrival, Explore, placement and planning examples. The guide illustrates
+the solo invitation rows in text. Use only separately approved, sanitized
+artwork for any future gallery addition. Check that grouping captions
+distinguish the optional rest rule from the requirement to rest for travel.
 
 Build from a clean source tree using the commands in the README.
 Keep the independent expected version in tests/tooling.py aligned with

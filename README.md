@@ -10,7 +10,7 @@ after you arrive.
 | :---: | :---: |
 | ![Liminal Passage to The Salty Sailor Tavern with 10 scrolls available](docs/images/travel.png) | ![Arrival confirmed with a separate Log out button](docs/images/arrival.png) |
 
-**WoW Forever · English client**
+**WoW Forever 1.60.1 · English client**
 
 [Download the latest Forever ZIP](https://github.com/flowgon/Leyliner/releases/latest) · [Changelog](CHANGELOG.md)
 
@@ -123,23 +123,26 @@ The tests use synthetic clients with Lua 5.1. The save transfer rehearsal
 uses disposable fixtures on a temporary volume that supports hard links.
 It accepts no game paths or real saves.
 
-Packaging creates `dist/Leyliner-1.0.1-dev.zip` locally. Nothing is installed.
+Packaging creates `dist/Leyliner-1.0.2-dev.zip` locally. Nothing is installed.
 The ZIP contains one Leyliner directory with 20 files. Edit modules under
 `src`. The build script at `scripts/build.py` assembles them into the
 generated Lua file.
 
-To prepare and verify a local 1.0.1 candidate, run these additional commands
+To prepare and verify a local 1.0.2 candidate, run these additional commands
 after the development checks.
 
 ```sh
 python scripts/package.py --release
 python tests/tooling.py --release
+python tests/release_pipeline.py
+python scripts/release.py
 ```
 
-Both commands report the SHA-256 of `dist/Leyliner-1.0.1-forever.zip`.
-The release build sets the packaged manifest and footer to `1.0.1`.
-It leaves the development sources and ZIP unchanged. Neither command
-installs or publishes the addon.
+Packaging and verification both report the SHA-256 of `dist/Leyliner-1.0.2-forever.zip`.
+The release build sets the packaged manifest and footer to `1.0.2`.
+It leaves the development sources and ZIP unchanged. The final two commands
+test the release workflow with simulated services and preview the notes
+locally. None of these commands installs or publishes the addon.
 
 - [Maintainer handover](docs/HANDOVER.md)
 - [Source and dependency notes](docs/SOURCES.md)

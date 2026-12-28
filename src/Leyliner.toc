@@ -3,7 +3,7 @@
 ## Author: flowgon
 ## IconTexture: Interface\AddOns\Leyliner\StarOrbitMinimap
 ## Notes: Link characters and manage Liminal Passage travel. Use /ley.
-## Version: 1.0.1-dev
+## Version: 1.0.2-dev
 ## SavedVariablesPerCharacter: FlowNavTravelLauncher, FlowNavTravelFlights, FlowNavTravelLearning
 ## SavedVariables: FlowNavTravelDB, FlowNavTravelSessionDB, FlowNavTravelState, FlowNavTravelPreferences, FlowNavTravelDirectory, FlowNavTravelHistory, FlowNavTravelPlaces
 LibStub.lua

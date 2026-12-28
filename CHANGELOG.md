@@ -1,26 +1,22 @@
 # Leyliner changelog
 
-## Unreleased
+## 1.0.2
 
-- Choose when linked characters can group automatically. Both resting
-  remains the default. Navigator resting lets the Main keep adventuring,
-  and Anywhere allows either character to be outside a rest area.
-  The stricter account setting applies. Travel requirements are unchanged.
-- Solo Navigators can click **Request invite** to ask the Main to lead
-  without logging out. To lead as the Navigator, Shift-click that button
-  or click **Invite Main** when shown, then accept on the Main.
-- Kept **Invite pending** visible during temporary one-member parties
-  and blocked overlapping invites after interrupted automatic grouping.
-  Tooltips now sit above both rows. Failed invites and timed-out requests
-  include guidance on how to retry.
-- Fixed an interrupted travel click that could cause a later trip to go
-  unrecorded and leave a One-shot party grouped. A fresh click after 12
-  seconds without another eligible click now uses the current travel mode
-  and linked character.
-- Added offline performance baselines and eight trip scenarios covering
-  early grouping and manual fallback in One-shot and Stay grouped modes.
-- Added a manual release workflow with an offline preview, package checks
-  and owner-controlled GitHub and CurseForge publishing.
+For the English WoW Forever 1.60.1 client. Update both accounts to use the
+new grouping options. Existing links and travel history carry over.
+
+- Choose **Both resting** (default), **Navigator resting** or **Anywhere**
+  under **Grouping requirements** in Settings. The stricter account setting
+  applies. Both characters still need to rest to travel.
+- Already online? Click **Request invite** on your solo Navigator to ask
+  your Main to lead. Automatic grouping must be enabled on both accounts.
+  To lead as the Navigator, Shift-click **Request invite** or click
+  **Invite Main** when shown, then accept on your Main.
+- **Invite pending** stays visible while the party forms. Leyliner blocks
+  overlapping invites and explains how to retry if a request times out.
+- Fixed a missed history entry and a One-shot party staying together after
+  an interrupted activation. If no scroll was used, wait 12 seconds after
+  your last attempt before trying again.
 
 ## 1.0.1
 
