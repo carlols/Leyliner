@@ -765,16 +765,16 @@ local function directoryTools(w,y)
     -- The track ends 13 units inside the hit area. Leave 16 to the picker.
     local toggle=button(w,"density",density,right-148-3-123,y,123,28,on and teal or muted)
     switchArt(toggle,123,28,on)
-    local sorts={"Name","Favourites first","Recent reports"}
-    local title=sorts[page.sort or 1]
+    local sorts=Preferences.navigatorSorts
+    local title=sorts[account.navigatorSort]
     local sort=option("sorting",title,function() page.sortOpen=not page.sortOpen end)
     chevron(button(w,"sorting",sort,right-148,y,148,28,white,rail,nil,normal),page.sortOpen)
     if not page.sortOpen then return 36 end
     y=y+34
-    for i,name in ipairs(sorts) do
+    for i,mode in ipairs({"name","favourites","recent"}) do
         local key="sortChoice"..i
-        local choice=option(key,name,function() page.sort=i page.sortOpen=nil end)
-        local active=i==(page.sort or 1)
+        local choice=option(key,sorts[mode],function() account.navigatorSort=mode page.sortOpen=nil end)
+        local active=mode==account.navigatorSort
         button(w,key,choice,right-3*154+6+(i-1)*154,y,148,28,white,
             active and deepTeal or rail,nil,active and primary or normal)
     end
@@ -879,9 +879,10 @@ local function roster(w,v,y,query)
             rows[#rows+1]={index=index,row=row,unit=unit,entry=e}
         end
     end
-    if v.role=="Main" and (w.sort or 1)>1 then
+    if v.role=="Main" and account.navigatorSort~="name" then
         local function rank(r)
-            if w.sort==2 then return r.entry.favourite and 1 or 0 end
+            if not r.entry then return 0 end
+            if account.navigatorSort=="favourites" then return r.entry.favourite and 1 or 0 end
             return r.entry.time or 0
         end
         table.sort(rows,function(a,b)

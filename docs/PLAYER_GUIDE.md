@@ -61,6 +61,11 @@ Use the same prefix for commands, such as `/leycontrol status`.
 Repeat registration for each additional Navigator. Once setup is complete,
 **Guide** in the sidebar has searchable instructions for your current role.
 
+On your Main, open **Navigators** and click the current sort order to
+choose **Name** (the default), **Favourites first** or **Recent reports**.
+The choice is saved for the account across reloads and logins. The
+**Favourites** filter hides other Navigators for the current session only.
+
 ## Take your first trip
 
 1. Leave the Navigator at the destination in a resting area. Keep both

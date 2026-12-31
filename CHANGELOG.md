@@ -1,5 +1,11 @@
 # Leyliner changelog
 
+## 1.0.3
+
+Leyliner now remembers your **Navigators** sort order across UI reloads
+and logins. Choose **Name**, **Favourites first** or **Recent reports**
+once for the account. The default remains **Name**.
+
 ## 1.0.2
 
 For the English WoW Forever 1.60.1 client. Update both accounts to use the

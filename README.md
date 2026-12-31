@@ -123,12 +123,12 @@ The tests use synthetic clients with Lua 5.1. The save transfer rehearsal
 uses disposable fixtures on a temporary volume that supports hard links.
 It accepts no game paths or real saves.
 
-Packaging creates `dist/Leyliner-1.0.2-dev.zip` locally. Nothing is installed.
+Packaging creates `dist/Leyliner-1.0.3-dev.zip` locally. Nothing is installed.
 The ZIP contains one Leyliner directory with 20 files. Edit modules under
 `src`. The build script at `scripts/build.py` assembles them into the
 generated Lua file.
 
-To prepare and verify a local 1.0.2 candidate, run these additional commands
+To prepare and verify a local 1.0.3 candidate, run these additional commands
 after the development checks.
 
 ```sh
@@ -138,8 +138,8 @@ python tests/release_pipeline.py
 python scripts/release.py
 ```
 
-Packaging and verification both report the SHA-256 of `dist/Leyliner-1.0.2-forever.zip`.
-The release build sets the packaged manifest and footer to `1.0.2`.
+Packaging and verification both report the SHA-256 of `dist/Leyliner-1.0.3-forever.zip`.
+The release build sets the packaged manifest and footer to `1.0.3`.
 It leaves the development sources and ZIP unchanged. The final two commands
 test the release workflow with simulated services and preview the notes
 locally. None of these commands installs or publishes the addon.

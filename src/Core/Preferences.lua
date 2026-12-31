@@ -4,6 +4,7 @@
 -- A sound listed in SoundKitConstants may still fail on a particular client.
 local Preferences = {sounds={},soundNames={},soundKits={}}
 Preferences.groupRest = {both="Both resting", navigator="Navigator resting", anywhere="Anywhere"}
+Preferences.navigatorSorts = {name="Name", favourites="Favourites first", recent="Recent reports"}
 Preferences.widths = {narrow=760,standard=840,wide=900}
 Preferences.windowBounds={minWidth=Preferences.widths.narrow,minHeight=624,maxWidth=1440,maxHeight=1100}
 local function customSize(size)
@@ -69,6 +70,7 @@ function Preferences.open(shared,personal)
         windowSize=customSize(shared.windowSize),
         windowWidth=Preferences.widths[shared.windowWidth] and shared.windowWidth or "wide",
         detailed=shared.detailed==true,
+        navigatorSort=Preferences.navigatorSorts[shared.navigatorSort] and shared.navigatorSort or "name",
         panelLocked=shared.panelLocked~=false,
         panelScale=Preferences.percent(shared.panelScale),
         rememberPositions=writable and (shared.rememberPositions==nil or shared.rememberPositions==true),
