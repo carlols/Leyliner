@@ -3355,6 +3355,7 @@ def responsive_directory(source, main, nav):
     again = Client(source, saved=result, solo=True, reload=True)
     again.f.cmd()
     assert again.f.hasButton("Detailed") and again.f.has("Note · Parked")
+    assert again.f.hasButton("Recent reports")
     assert again.f.seen("Leyliner")[0].parent.width == 840
     other = deepcopy(nav)
     other[SAVES[3]] = result[SAVES[3]]
@@ -3730,6 +3731,23 @@ def compact_directory(source, main, nav):
         place="|Tunsafe", time=1, nick={}, label="bad|r", note="x"*121)
     other = Client(source, saved=saved, solo=True, reload=True)
     other.f.cmd()
+    # The sort survives reload and login. The Favourites filter does not.
+    assert other.f.hasButton("Favourites first")
+    assert other.f.seen("Lyra")[0].y < other.f.seen("Alder")[0].y
+    login = Client(source, saved=saved, solo=True)
+    login.f.cmd()
+    assert login.f.hasButton("Favourites first")
+    assert login.f.seen("Lyra")[0].y < login.f.seen("Alder")[0].y
+    login.f.click("Favourites first")
+    login.f.click("Name")
+    alphabetical = login.save()
+    assert alphabetical[SAVES[3]]["navigatorSort"] == "name"
+    for value in ("name", "unknown", 2, {}):
+        alphabetical[SAVES[3]]["navigatorSort"] = value
+        restored = Client(source, saved=alphabetical, solo=True, reload=True)
+        restored.f.cmd()
+        assert restored.f.hasButton("Name")
+        assert restored.f.seen("Alder")[0].y < restored.f.seen("Lyra")[0].y
     # The mock clock starts at zero on reload. A future stamp cannot look fresh.
     assert not other.f.has("beyond panel width")
     other.f.advance(70)
@@ -4470,10 +4488,14 @@ def preference_migration(source, main, nav):
     """Simulate separate per-character files sharing one account save."""
     db, session, state, account = SAVES[:4]
     character = "FlowNavTravelLauncher"
-    defaults = dict(version=1, groupRest="both", windowWidth="wide", detailed=False, panelLocked=True, panelScale=100, chime="chime",
+    defaults = dict(version=1, groupRest="both", windowWidth="wide", detailed=False,
+                    navigatorSort="name", panelLocked=True, panelScale=100, chime="chime",
                     readinessChat=True, infoBanners=True, rememberPositions=True, learnRest=True,
                     markers="all", placeMarkers="all", markerSize=100, markerContinents=True, markerStars=True, mapButton=True)
     assert main[account] == defaults and nav[account] == defaults
+    previous_build = deepcopy(main)
+    del previous_build[account]["navigatorSort"]
+    assert Client(source, saved=previous_build, solo=True).save()[account] == defaults
     assert nav[character] == dict(version=1, angle=-2.35, defaultMode="once")
     for previous in (False, True):
         legacy = deepcopy(main)

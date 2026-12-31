@@ -1,5 +1,15 @@
 # Leyliner maintainer handover
 
+## Navigator sorting (1.0.3)
+
+The account preference navigatorSort stores name, favourites or recent
+alongside the directory density setting. Missing and unknown values use
+name. Search and filter state remain transient. No new saved globals.
+Offline checks cover reload, login, restored row order and invalid values.
+Pending in game, use a favourite after a non-favourite alphabetically,
+select Favourites first, reload and relog. Check both the label and rows,
+then switch back to Name and verify a reload.
+
 ## Build and verification
 
 Follow the [build instructions](../README.md#development). The development
@@ -315,7 +325,7 @@ unexpected missing or blocked data.
 
 ## Release checks
 
-For 1.0.2, compare packaged gameplay with the tested merged development
+For each release, compare packaged gameplay with the tested development
 build, allowing only the version stamp to change. Keep download links
 pointed at the latest published release. Keep the GitHub travel detail,
 arrival, Explore, placement and planning examples. The guide illustrates
